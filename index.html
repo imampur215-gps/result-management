@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#312e81" />
+  <meta name="description" content="ইমামপুর রহিমের নেছা সরকারি প্রাথমিক বিদ্যালয় - রেজাল্ট ম্যানেজমেন্ট সিস্টেম" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>রেজাল্ট ম্যানেজমেন্ট | ইমামপুর রহিমের নেছা সরকারি প্রাথমিক বিদ্যালয়</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" href="icon-192.png" />
+  <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="theme.css" />
+  <link rel="stylesheet" href="cas.css" />
+  <link rel="stylesheet" href="sam.css" />
+  <script>try{var t=localStorage.getItem("irmps_theme");if(!t&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches)t="dark";if(t==="dark")document.documentElement.setAttribute("data-theme","dark")}catch(e){}</script>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+</head>
+<body>
+  <div id="loading-screen" class="loading-screen">
+    <div class="loader">
+      <div class="school-icon">🏫</div>
+      <h2>ইমামপুর রহিমের নেছা সরকারি প্রাথমিক বিদ্যালয়</h2>
+      <p>রেজাল্ট ম্যানেজমেন্ট সিস্টেম লোড হচ্ছে...</p>
+      <div class="progress-bar"><div class="progress"></div></div>
+    </div>
+  </div>
+
+  <div id="app" class="app hidden">
+    <!-- Top Header -->
+    <header class="app-header">
+      <div class="header-left">
+        <button class="back-btn" id="backBtn" onclick="goBack()" title="পিছনে" aria-label="Back">
+          ←
+        </button>
+        <div class="header-brand">
+          <div class="logo">🏫</div>
+          <div class="school-info">
+            <h1>ইমামপুর রহিমের নেছা সরকারি প্রাথমিক বিদ্যালয়</h1>
+            <p>উত্তর সোনাপাহাড়, জোরারগঞ্জ, মিরসরাই, চট্টগ্রাম</p>
+          </div>
+        </div>
+      </div>
+      <div class="header-right">
+        <button class="header-install-btn hidden" id="headerInstallBtn" onclick="installApp()" title="ইনস্টল">
+          📲 ইনস্টল
+        </button>
+        <span id="currentTermBadge" class="term-badge">প্রথম প্রান্তিক</span>
+        <button class="theme-toggle" id="themeToggle" onclick="toggleTheme()" title="ডার্ক / লাইট মোড" aria-label="থিম পরিবর্তন">
+          <svg class="ico-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+          <svg class="ico-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Install banner (shows when installable) -->
+    <div id="installBanner" class="install-banner hidden">
+      <div class="install-banner-text">
+        <strong>📲 অ্যাপ ইনস্টল করুন</strong>
+        <span>হোম স্ক্রিনে যোগ করে অফলাইনে ব্যবহার করুন</span>
+      </div>
+      <div class="install-banner-actions">
+        <button class="btn btn-primary btn-sm" onclick="installApp()">ইনস্টল</button>
+        <button class="btn btn-secondary btn-sm" onclick="dismissInstallBanner()">পরে</button>
+      </div>
+    </div>
+
+    <!-- Horizontal Menu Bar (below header) -->
+    <nav class="menu-bar" id="menuBar">
+      <button class="menu-item active" data-page="dashboard">
+        <span class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="2"/><rect x="14" y="3" width="7" height="5" rx="2"/><rect x="14" y="12" width="7" height="9" rx="2"/><rect x="3" y="16" width="7" height="5" rx="2"/></svg></span>
+        <span class="label">ড্যাশবোর্ড</span>
+      </button>
+      <button class="menu-item" data-page="students">
+        <span class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8"/><path d="M18 14.3c2.2.7 3.5 2.6 3.5 5.7"/></svg></span>
+        <span class="label">শিক্ষার্থী</span>
+      </button>
+      <button class="menu-item" data-page="cas">
+        <span class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h18v16H3z"/><path d="M3 10h18M3 15h18M9 4v16M15 4v16"/></svg></span>
+        <span class="label">ধারাবাহিক মূল্যায়ন</span>
+      </button>
+      <button class="menu-item" data-page="results">
+        <span class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></span>
+        <span class="label">সামষ্টিক মূল্যায়ন</span>
+      </button>
+      <button class="menu-item" data-page="reports">
+        <span class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 21V9M10 21V3M16 21v-8M21 21H3"/></svg></span>
+        <span class="label">রিপোর্ট / PDF</span>
+      </button>
+      <button class="menu-item" data-page="annual">
+        <span class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg></span>
+        <span class="label">অগ্রগতি প্রতিবেদন</span>
+      </button>
+      <button class="menu-item" data-page="cert">
+        <span class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="9" r="5.5"/><path d="M8.5 13.5 7 21l5-2.5 5 2.5-1.5-7.5"/></svg></span>
+        <span class="label">প্রত্যয়নপত্র</span>
+      </button>
+      <button class="menu-item" data-page="settings">
+        <span class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h9M17 6h4M3 12h4M12 12h9M3 18h11M19 18h2"/><circle cx="14.5" cy="6" r="2.5"/><circle cx="9.5" cy="12" r="2.5"/><circle cx="16.5" cy="18" r="2.5"/></svg></span>
+        <span class="label">সেটিংস</span>
+      </button>
+    </nav>
+
+    <main class="main-content">
+      <div class="page-title-bar">
+        <h2 id="pageTitle">ড্যাশবোর্ড</h2>
+      </div>
+
+      <div class="pages">
+        <!-- Dashboard -->
+        <section id="page-dashboard" class="page active">
+          <div class="stats-grid">
+            <div class="stat-card teal">
+              <div class="stat-icon">👨‍🎓</div>
+              <div class="stat-info">
+                <h3 id="totalStudents">0</h3>
+                <p>মোট শিক্ষার্থী</p>
+              </div>
+            </div>
+            <div class="stat-card blue">
+              <div class="stat-icon">✅</div>
+              <div class="stat-info">
+                <h3 id="activeStudents">0</h3>
+                <p>সক্রিয় শিক্ষার্থী</p>
+              </div>
+            </div>
+            <div class="stat-card purple">
+              <div class="stat-icon">📝</div>
+              <div class="stat-info">
+                <h3 id="resultsEntered">0</h3>
+                <p>সামষ্টিক মূল্যায়ন</p>
+              </div>
+            </div>
+            <div class="stat-card orange">
+              <div class="stat-icon">📅</div>
+              <div class="stat-info">
+                <h3 id="currentTerm">প্রথম</h3>
+                <p>বর্তমান প্রান্তিক</p>
+              </div>
+            </div>
+          </div>
+          <div class="dashboard-grid">
+            <div class="dash-section">
+              <h3 class="section-title">শ্রেণিভিত্তিক শিক্ষার্থী (সক্রিয়)</h3>
+              <div id="classWiseStudents" class="mini-grid"></div>
+            </div>
+            <div class="dash-section">
+              <h3 class="section-title">রেজাল্ট সামারি <span id="resultPassTerm" class="rs-term"></span></h3>
+              <div id="resultPassSummary" class="mini-grid"></div>
+            </div>
+          </div>
+          <div class="card" style="margin-top:1.25rem">
+            <h3>রেজাল্ট এন্ট্রি সামারি (প্রান্তিক ও শ্রেণিভিত্তিক)</h3>
+            <div id="resultEntrySummary" class="table-container"></div>
+          </div>
+        </section>
+
+        <!-- Students -->
+        <section id="page-students" class="page">
+          <div class="page-header">
+            <div class="filters">
+              <select id="filterClass" class="form-select">
+                <option value="">সব শ্রেণি</option>
+                <option value="1">১ম শ্রেণি</option>
+                <option value="2">২য় শ্রেণি</option>
+                <option value="3">৩য় শ্রেণি</option>
+                <option value="4">৪র্থ শ্রেণি</option>
+                <option value="5">৫ম শ্রেণি</option>
+              </select>
+              <select id="filterStatus" class="form-select">
+                <option value="">সব স্ট্যাটাস</option>
+                <option value="active">সক্রিয়</option>
+                <option value="inactive">নিষ্ক্রিয়</option>
+                <option value="graduated">স্নাতক</option>
+              </select>
+              <input type="text" id="searchStudent" class="form-input" placeholder="নাম বা রোল দিয়ে খুঁজুন..." />
+            </div>
+            <div style="display:flex;gap:0.6rem;flex-wrap:wrap">
+              <button class="btn btn-success" onclick="runAnnualPromotion()">🎓 বার্ষিক প্রমোশন কার্যকর করুন</button>
+              <button class="btn btn-primary" onclick="openStudentModal()">➕ নতুন শিক্ষার্থী</button>
+            </div>
+          </div>
+          <div class="table-container">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>রোল</th>
+                  <th>নাম</th>
+                  <th>শ্রেণি</th>
+                  <th>লিঙ্গ</th>
+                  <th>পিতার নাম</th>
+                  <th>স্ট্যাটাস</th>
+                  <th>প্রমোশন</th>
+                  <th>অ্যাকশন</th>
+                </tr>
+              </thead>
+              <tbody id="studentsTableBody"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Results Entry -->
+        <section id="page-results" class="page">
+          <div class="page-header">
+            <div class="filters">
+              <select id="resultClass" class="form-select">
+                <option value="">শ্রেণি নির্বাচন করুন</option>
+                <option value="1">১ম শ্রেণি</option>
+                <option value="2">২য় শ্রেণি</option>
+                <option value="3">৩য় শ্রেণি</option>
+                <option value="4">৪র্থ শ্রেণি</option>
+                <option value="5">৫ম শ্রেণি</option>
+              </select>
+              <select id="resultTerm" class="form-select">
+                <option value="1">প্রথম প্রান্তিক মূল্যায়ন</option>
+                <option value="2">দ্বিতীয় প্রান্তিক মূল্যায়ন</option>
+                <option value="3">চূড়ান্ত মূল্যায়ন</option>
+              </select>
+              <select id="resultStudent" class="form-select">
+                <option value="">শিক্ষার্থী নির্বাচন করুন</option>
+              </select>
+            </div>
+          </div>
+          <div class="working-days-bar" id="workingDaysBar">
+            <label for="termWorkingDaysInput">📅 <span id="workingDaysTermLabel">এই প্রান্তিকের</span> মোট কার্যদিবস:</label>
+            <input type="number" min="0" id="termWorkingDaysInput" class="form-input" placeholder="দিবস সংখ্যা" style="max-width:120px">
+            <small>একবার এখানে দিলে এই প্রান্তিকের সকল শিক্ষার্থীর জন্য স্বয়ংক্রিয়ভাবে প্রযোজ্য হবে (আলাদাভাবে দিতে হবে না)</small>
+          </div>
+          <div id="resultEntryForm" class="result-form hidden">
+            <div class="student-info-bar" id="selectedStudentInfo"></div>
+            <div class="subjects-grid" id="subjectsGrid"></div>
+            <div class="form-actions">
+              <button class="btn btn-success" onclick="saveResults()">💾 সংরক্ষণ করুন</button>
+              <button class="btn btn-secondary" onclick="clearResultForm()">মুছুন</button>
+            </div>
+          </div>
+          <div id="noStudentSelected" class="empty-state">
+            <div class="empty-icon">📝</div>
+            <p>রেজাল্ট এন্ট্রি করতে শ্রেণি ও শিক্ষার্থী নির্বাচন করুন (শুধু সক্রিয় শিক্ষার্থী দেখাবে)</p>
+          </div>
+        </section>
+
+        <!-- Marksheet -->
+        <!-- ধারাবাহিক মূল্যায়ন (নম্বর এন্ট্রি → রেজাল্ট এন্ট্রির ধারাবাহিকে স্বয়ংক্রিয়) -->
+        <section id="page-cas" class="page"></section>
+
+        <section id="page-marksheet" class="page">
+          <div class="page-header">
+            <div class="filters">
+              <select id="msClass" class="form-select">
+                <option value="">শ্রেণি নির্বাচন করুন</option>
+                <option value="1">১ম শ্রেণি</option>
+                <option value="2">২য় শ্রেণি</option>
+                <option value="3">৩য় শ্রেণি</option>
+                <option value="4">৪র্থ শ্রেণি</option>
+                <option value="5">৫ম শ্রেণি</option>
+              </select>
+              <select id="msTerm" class="form-select">
+                <option value="1">প্রথম প্রান্তিক মূল্যায়ন</option>
+                <option value="2">দ্বিতীয় প্রান্তিক মূল্যায়ন</option>
+                <option value="3">চূড়ান্ত মূল্যায়ন</option>
+              </select>
+              <select id="msStudent" class="form-select">
+                <option value="">শিক্ষার্থী নির্বাচন করুন</option>
+              </select>
+            </div>
+            <button class="btn btn-primary" id="printMarksheetBtn" onclick="printMarksheet()" disabled>🖨️ প্রিন্ট</button>
+          </div>
+          <div id="marksheetContainer" class="marksheet-container">
+            <div class="empty-state">
+              <div class="empty-icon">📄</div>
+              <p>মার্কশিট দেখতে শ্রেণি ও শিক্ষার্থী নির্বাচন করুন</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- Reports / Class PDF -->
+        <section id="page-reports" class="page">
+          <div class="page-header">
+            <div class="filters">
+              <select id="reportClass" class="form-select">
+                <option value="">শ্রেণি নির্বাচন করুন *</option>
+                <option value="1">১ম শ্রেণি</option>
+                <option value="2">২য় শ্রেণি</option>
+                <option value="3">৩য় শ্রেণি</option>
+                <option value="4">৪র্থ শ্রেণি</option>
+                <option value="5">৫ম শ্রেণি</option>
+              </select>
+              <select id="reportTerm" class="form-select">
+                <option value="1">প্রথম প্রান্তিক মূল্যায়ন</option>
+                <option value="2">দ্বিতীয় প্রান্তিক মূল্যায়ন</option>
+                <option value="3">চূড়ান্ত মূল্যায়ন</option>
+              </select>
+            </div>
+            <div style="display:flex;gap:0.5rem;flex-wrap:wrap">
+              <button class="btn btn-primary" onclick="generateClassReport()">রিপোর্ট দেখুন</button>
+              <button class="btn btn-success" onclick="printClassPDF()">📄 Landscape PDF (A4)</button>
+            </div>
+          </div>
+          <div id="reportContainer" class="report-container">
+            <div class="empty-state">
+              <div class="empty-icon">📈</div>
+              <p>শ্রেণি ও প্রান্তিক নির্বাচন করে রিপোর্ট / PDF তৈরি করুন<br><small>PDF শুধু সক্রিয় শিক্ষার্থীদের নিয়ে Landscape এ তৈরি হবে (১ম-২য়: A4, ৩য়-৫ম: Legal)</small></p>
+            </div>
+          </div>
+        </section>
+
+        <!-- Class-wise Report Cards (all students' marksheets combined into one PDF) -->
+        <section id="page-classcards" class="page">
+          <div class="page-header">
+            <div class="filters">
+              <select id="crcClass" class="form-select">
+                <option value="">শ্রেণি নির্বাচন করুন</option>
+                <option value="1">১ম শ্রেণি</option>
+                <option value="2">২য় শ্রেণি</option>
+                <option value="3">৩য় শ্রেণি</option>
+                <option value="4">৪র্থ শ্রেণি</option>
+                <option value="5">৫ম শ্রেণি</option>
+              </select>
+              <select id="crcTerm" class="form-select">
+                <option value="1">প্রথম প্রান্তিক মূল্যায়ন</option>
+                <option value="2">দ্বিতীয় প্রান্তিক মূল্যায়ন</option>
+                <option value="3">চূড়ান্ত মূল্যায়ন</option>
+              </select>
+            </div>
+            <button class="btn btn-success" id="printClassCardsBtn" onclick="printClassMarksheets()">📄 সকল মার্কশিট একসাথে PDF ডাউনলোড</button>
+          </div>
+          <div id="classCardsContainer" class="report-container">
+            <div class="empty-state">
+              <div class="empty-icon">🗂️</div>
+              <p id="crcStatusText">শ্রেণি ও প্রান্তিক নির্বাচন করুন<br><small>নির্বাচিত শ্রেণির সকল সক্রিয় শিক্ষার্থীর পূর্ণাঙ্গ মার্কশিট একটি PDF ফাইলে (প্রতি শিক্ষার্থী আলাদা পাতায়) ডাউনলোড হবে</small></p>
+            </div>
+          </div>
+        </section>
+
+        <!-- Student Progress Report (3 terms on one A4 page) -->
+        <section id="page-annual" class="page">
+          <div class="page-header">
+            <div class="filters">
+              <select id="anClass" class="form-select">
+                <option value="">শ্রেণি নির্বাচন করুন</option>
+                <option value="1">১ম শ্রেণি</option>
+                <option value="2">২য় শ্রেণি</option>
+                <option value="3">৩য় শ্রেণি</option>
+                <option value="4">৪র্থ শ্রেণি</option>
+                <option value="5">৫ম শ্রেণি</option>
+              </select>
+              <select id="anStudent" class="form-select">
+                <option value="">শিক্ষার্থী নির্বাচন করুন</option>
+              </select>
+            </div>
+            <div class="filters">
+              <button class="btn btn-primary" id="printAnnualOneBtn" onclick="printAnnualOne()" disabled>🖨️ এই শিক্ষার্থীর প্রিন্ট / PDF</button>
+              <button class="btn btn-success" id="printAnnualClassBtn" onclick="printAnnualClass()" disabled>📄 পুরো শ্রেণির একসাথে PDF</button>
+            </div>
+          </div>
+          <div id="annualContainer" class="report-container"></div>
+        </section>
+
+        <!-- Certificate (Class 5) -->
+        <section id="page-cert" class="page">
+          <div class="page-header">
+            <div class="filters">
+              <select id="ctStudent" class="form-select">
+                <option value="">শিক্ষার্থী নির্বাচন করুন</option>
+              </select>
+            </div>
+            <div class="filters cert-opts">
+              <label class="cert-opt">📅 তারিখ
+                <input type="date" id="ctDate" class="form-input" />
+              </label>
+              <button class="btn btn-secondary" type="button" onclick="setCertToday()">আজ</button>
+              <label class="cert-opt">🔢 সিরিয়াল/স্মারক নং
+                <input type="text" id="ctSerial" class="form-input" placeholder="যেমন: ২০২৬/০০১ (সবার জন্য ক্রমানুসারে বাড়বে)" />
+              </label>
+            </div>
+            <div class="filters">
+              <button class="btn btn-primary" id="printCertOneBtn" onclick="printCertOne()" disabled>🖨️ এই শিক্ষার্থীর প্রিন্ট / PDF</button>
+              <button class="btn btn-success" id="printCertAllBtn" onclick="printCertAll()" disabled>📄 ৫ম শ্রেণির সবার একসাথে PDF</button>
+            </div>
+          </div>
+          <div id="certContainer" class="report-container"></div>
+        </section>
+
+        <!-- Settings -->
+        <section id="page-settings" class="page">
+          <div class="settings-grid">
+            <div class="card" id="installCard">
+              <h3>📱 অ্যাপ ইনস্টল</h3>
+              <p>এক ট্যাপে হোম স্ক্রিনে ইনস্টল করুন — অফলাইনেও চলবে।</p>
+              <button class="btn btn-primary" id="installBtn" onclick="installApp()" disabled>📲 এখনই ইনস্টল করুন</button>
+              <p class="hint" id="installStatus">ইনস্টল প্রস্তুত হলে বাটন সক্রিয় হবে। ইতিমধ্যে ইনস্টল থাকলে এই অপশন দেখাবে না।</p>
+            </div>
+            <div class="card">
+              <h3>💾 ডাটা ব্যাকআপ</h3>
+              <p>সমস্ত শিক্ষার্থী ও রেজাল্ট ডাটা JSON ফাইল হিসেবে ডাউনলোড করুন।</p>
+              <button class="btn btn-success" onclick="exportData()">⬇️ ব্যাকআপ ডাউনলোড</button>
+            </div>
+            <div class="card" id="driveBackupCard">
+              <h3>☁️ Google Drive Auto Backup</h3>
+              <p>প্রতিবার অ্যাপ Open করলে এবং ডাটায় পরিবর্তন হলে Google Drive-এর My Drive-এর “IRNPS Result Backup” ফোল্ডারে একই JSON ফাইল স্বয়ংক্রিয়ভাবে তৈরি/আপডেট হবে। প্রথমবার একবার Google সংযোগ দিতে হবে।</p>
+              <div class="form-group">
+                <label for="driveClientId">Google OAuth Web Client ID</label>
+                <input type="text" id="driveClientId" class="form-input" placeholder="xxxx.apps.googleusercontent.com" autocomplete="off" />
+                <p class="hint">Google Cloud Console থেকে Web application OAuth Client ID তৈরি করে এখানে দিন।</p>
+              </div>
+              <div class="form-row">
+                <button class="btn btn-secondary" id="driveSaveClientBtn" type="button">Client ID সংরক্ষণ</button>
+                <button class="btn btn-primary" id="driveConnectBtn" type="button">Google Drive সংযোগ / Backup</button>
+              </div>
+              <p class="hint" id="driveBackupStatus" role="status" aria-live="polite">Drive ব্যাকআপের অবস্থা যাচাই হচ্ছে…</p>
+              <p class="hint">লোকাল ডাটা ডিভাইসের ব্রাউজারে থাকবে; IndexedDB-তে অতিরিক্ত কপি রাখা হবে। Drive Backup চালাতে ইন্টারনেট প্রয়োজন। My Drive-এ “IRNPS Result Backup/irmps_auto_backup.json” ফাইলটি দেখা যাবে।</p>
+            </div>
+            <div class="card">
+              <h3>📥 ডাটা ইমপোর্ট</h3>
+              <p>পূর্বের ব্যাকআপ ফাইল থেকে ডাটা পুনরুদ্ধার করুন।</p>
+              <input type="file" id="importFile" accept=".json" class="form-input" />
+              <button class="btn btn-warning" onclick="importData()">⬆️ ইমপোর্ট করুন</button>
+            </div>
+            <div class="card">
+              <h3>🏫 বিদ্যালয়ের তথ্য</h3>
+              <div class="form-group">
+                <label>বিদ্যালয়ের নাম</label>
+                <input type="text" id="schoolName" class="form-input" value="ইমামপুর রহিমের নেছা সরকারি প্রাথমিক বিদ্যালয়" />
+              </div>
+              <div class="form-group">
+                <label>ঠিকানা</label>
+                <input type="text" id="schoolAddress" class="form-input" value="উত্তর সোনাপাহাড়, জোরারগঞ্জ, মিরসরাই, চট্টগ্রাম" />
+              </div>
+              <div class="form-group">
+                <label>বর্তমান শিক্ষাবর্ষ</label>
+                <input type="text" id="academicYear" class="form-input" value="২০২৬" />
+              </div>
+              <div class="form-group">
+                <label>ইএমআইএস কোড (প্রত্যয়নপত্রের জন্য, ঐচ্ছিক)</label>
+                <input type="text" id="schoolEmis" class="form-input" />
+              </div>
+              <div class="form-group">
+                <label>প্রতিষ্ঠার সন (ঐচ্ছিক)</label>
+                <input type="text" id="schoolEst" class="form-input" />
+              </div>
+              <div class="form-group">
+                <label>মোবাইল নং (ঐচ্ছিক)</label>
+                <input type="text" id="schoolMobile" class="form-input" />
+              </div>
+              <button class="btn btn-primary" onclick="saveSchoolInfo()">💾 সংরক্ষণ</button>
+            </div>
+            <div class="card">
+              <h3>📋 শিক্ষার্থী তালিকা লোড</h3>
+              <p>১ম, ২য় ও ৩য় শ্রেণির প্রদত্ত নাম–রোল তালিকা যোগ করুন (বিদ্যমান থাকলে মার্জ হবে)।</p>
+              <button class="btn btn-primary" onclick="seedClassStudents()">📥 নাম তালিকা লোড করুন</button>
+            </div>
+            <div class="card danger-zone">
+              <h3>⚠️ বিপজ্জনক জোন</h3>
+              <p>সমস্ত ডাটা মুছে ফেলুন (এই কাজটি পূর্বাবস্থায় ফেরানো যাবে না)।</p>
+              <button class="btn btn-danger" onclick="clearAllData()">🗑️ সব ডাটা মুছুন</button>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <!-- Student Modal -->
+  <div id="studentModal" class="modal hidden">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 id="modalTitle">নতুন শিক্ষার্থী</h3>
+        <button class="close-btn" onclick="closeStudentModal()">✕</button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="editStudentId" />
+        <div class="form-row">
+          <div class="form-group">
+            <label>নাম *</label>
+            <input type="text" id="stuName" class="form-input" required />
+          </div>
+          <div class="form-group">
+            <label>রোল নং *</label>
+            <input type="number" id="stuRoll" class="form-input" required min="1" />
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>শ্রেণি *</label>
+            <select id="stuClass" class="form-select" required>
+              <option value="1">১ম শ্রেণি</option>
+              <option value="2">২য় শ্রেণি</option>
+              <option value="3">৩য় শ্রেণি</option>
+              <option value="4">৪র্থ শ্রেণি</option>
+              <option value="5">৫ম শ্রেণি</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>লিঙ্গ *</label>
+            <select id="stuGender" class="form-select">
+              <option value="ছেলে">ছেলে</option>
+              <option value="মেয়ে">মেয়ে</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>পিতার নাম</label>
+            <input type="text" id="stuFather" class="form-input" />
+          </div>
+          <div class="form-group">
+            <label>মাতার নাম</label>
+            <input type="text" id="stuMother" class="form-input" />
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>মোবাইল</label>
+            <input type="text" id="stuMobile" class="form-input" />
+          </div>
+          <div class="form-group">
+            <label>স্ট্যাটাস</label>
+            <select id="stuStatus" class="form-select">
+              <option value="active">সক্রিয়</option>
+              <option value="inactive">নিষ্ক্রিয়</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>গ্রাম (প্রত্যয়নপত্রের জন্য, ঐচ্ছিক)</label>
+            <input type="text" id="stuVillage" class="form-input" />
+          </div>
+          <div class="form-group">
+            <label>ডাকঘর</label>
+            <input type="text" id="stuPostOffice" class="form-input" />
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>উপজেলা</label>
+            <input type="text" id="stuUpazila" class="form-input" />
+          </div>
+          <div class="form-group">
+            <label>জেলা</label>
+            <input type="text" id="stuDistrict" class="form-input" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label>জন্ম তারিখ (জন্ম নিবন্ধন অনুযায়ী)</label>
+          <input type="text" id="stuDob" class="form-input" placeholder="যেমন: ১৫/০৩/২০১৪" />
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="closeStudentModal()">বাতিল</button>
+        <button class="btn btn-primary" onclick="saveStudent()">💾 সংরক্ষণ</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Hidden print area for Class PDF (Landscape) -->
+  <div id="printArea" class="print-area"></div>
+
+
+  <div id="toast" class="toast hidden"></div>
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+  <script src="app.js"></script>
+  <script src="sam.js"></script>
+  <script src="cas-base.js"></script>
+  <script src="cas.js"></script>
+  <script src="drive-backup.js"></script>
+</body>
+</html>

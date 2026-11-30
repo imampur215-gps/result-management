@@ -1,0 +1,122 @@
+/* ============================================================
+   ধারাবাহিক মূল্যায়ন ট্যাব — সব নিয়ম #page-cas এর ভেতরে (বাকি অ্যাপের সাথে সংঘর্ষ নেই)
+   ============================================================ */
+#page-cas { --cas-line: var(--border, #dde1f3); --cas-soft: rgba(99, 102, 241, 0.08); }
+
+#page-cas .cas-chips { display: flex; gap: 8px; overflow-x: auto; padding: 2px 2px 8px; scrollbar-width: none; }
+#page-cas .cas-chips::-webkit-scrollbar { display: none; }
+#page-cas .cas-chip {
+  flex: 0 0 auto; padding: 8px 16px; border-radius: 999px; border: 1px solid var(--cas-line);
+  background: var(--card-bg, #fff); color: var(--text); font-weight: 600; font-size: 0.9rem; font-family: inherit;
+  cursor: pointer; white-space: nowrap;
+}
+#page-cas .cas-chip.on { background: var(--primary); border-color: var(--primary); color: #fff; box-shadow: var(--shadow); }
+:root[data-theme="dark"] #page-cas .cas-chip.on { color: #0d1020; }
+#page-cas .cas-subj { font-weight: 700; }
+
+#page-cas .cas-terms {
+  display: flex; max-width: 520px; padding: 4px; border-radius: 12px; border: 1px solid var(--cas-line);
+  background: var(--cas-soft); margin: 4px 0 12px;
+}
+#page-cas .cas-term {
+  flex: 1; padding: 8px 4px; border: none; background: transparent; border-radius: 9px; cursor: pointer;
+  font-weight: 600; font-size: 0.88rem; font-family: inherit; color: var(--text); opacity: 0.75;
+}
+#page-cas .cas-term.on { background: var(--card-bg, #fff); opacity: 1; color: var(--primary-dark); box-shadow: 0 2px 6px rgba(0,0,0,.1); }
+
+#page-cas .cas-asms { margin-top: -4px; }
+#page-cas .cas-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 8px; }
+#page-cas .cas-search { flex: 1 1 200px; min-width: 0; }
+#page-cas .cas-meta { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px; font-size: 0.85rem; margin: 6px 2px 2px; }
+#page-cas .cas-scheme { font-size: 0.8rem; opacity: 0.75; margin: 0 2px 8px; }
+#page-cas .cas-sync { font-size: 0.82rem; margin: 0 2px 8px; padding: 6px 10px; border-radius: 10px; background: #ecfdf5; color: #065f46; }
+#page-cas .cas-sync.warn { background: #fffbeb; color: #92400e; }
+:root[data-theme="dark"] #page-cas .cas-sync { background: #0f2a22; color: #6ee7b7; }
+:root[data-theme="dark"] #page-cas .cas-sync.warn { background: #33280d; color: #fcd34d; }
+
+/* ---------- এক্সেল-স্টাইল গ্রিড ---------- */
+#page-cas .cas-wrap {
+  overflow: auto; max-height: calc(100vh - 330px); min-height: 240px; border: 1px solid var(--cas-line);
+  border-radius: 14px; background: var(--card-bg, #fff); box-shadow: var(--shadow); -webkit-overflow-scrolling: touch;
+}
+#page-cas table.cas-xl { border-collapse: separate; border-spacing: 0; min-width: 100%; font-size: 1.1rem; }
+#page-cas .cas-xl th, #page-cas .cas-xl td {
+  padding: 0; height: 56px; text-align: center; white-space: nowrap;
+  border-right: 1px solid var(--cas-line); border-bottom: 1px solid var(--cas-line); background: var(--card-bg, #fff);
+}
+#page-cas .cas-xl thead th {
+  position: sticky; top: 0; z-index: 3; height: auto; padding: 6px 8px; min-width: 86px; white-space: normal;
+  font-size: 0.95rem; line-height: 1.3; font-weight: 700; color: var(--primary-dark); background: #eef0ff;
+}
+:root[data-theme="dark"] #page-cas .cas-xl thead th { background: #20264a; }
+#page-cas .cas-xl thead th small { display: block; font-weight: 500; opacity: 0.75; }
+#page-cas .cas-xl .cas-c-roll { position: sticky; left: 0; z-index: 2; min-width: 48px; width: 48px; font-size: 1.15rem; font-weight: 700; color: var(--primary-dark); background: #f3f4ff; }
+#page-cas .cas-xl .cas-c-name { position: sticky; left: 48px; z-index: 2; min-width: 210px; max-width: 280px; text-align: left; box-shadow: 2px 0 0 rgba(0,0,0,.06); }
+:root[data-theme="dark"] #page-cas .cas-xl .cas-c-roll { background: #1c2142; }
+#page-cas .cas-xl thead .cas-c-roll, #page-cas .cas-xl thead .cas-c-name { z-index: 5; min-width: 0; }
+#page-cas .cas-xl thead .cas-c-name { text-align: left; padding-left: 10px; min-width: 210px; }
+#page-cas .cas-xl tbody tr:nth-child(even) td { background: rgba(99, 102, 241, 0.045); }
+#page-cas .cas-xl tbody tr:nth-child(even) td.cas-c-roll { background: #eceefe; }
+:root[data-theme="dark"] #page-cas .cas-xl tbody tr:nth-child(even) td.cas-c-roll { background: #232950; }
+#page-cas .cas-name { display: block; width: 100%; height: 55px; padding: 0 10px; border: none; background: transparent; text-align: left; font-weight: 700; font-size: 1.2rem; font-family: inherit; color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#page-cas .cas-xl td.cas-in { min-width: 86px; }
+#page-cas .cas-xl input.cas-cell {
+  width: 100%; height: 55px; border: none; outline: none; background: transparent; text-align: center; border-radius: 0;
+  font-weight: 800; font-size: 1.35rem; font-family: inherit; color: var(--text); padding: 0 4px; -webkit-appearance: none; appearance: none;
+}
+#page-cas .cas-xl td.cas-in:focus-within { outline: 2px solid var(--primary); outline-offset: -2px; background: rgba(250, 204, 21, 0.14) !important; }
+#page-cas .cas-xl td.cas-in.bad { background: #fee2e2 !important; }
+#page-cas .cas-xl td.cas-in.bad input { color: #dc2626; }
+:root[data-theme="dark"] #page-cas .cas-xl td.cas-in.bad { background: #4a1d24 !important; }
+#page-cas .cas-xl td.cas-tot { min-width: 110px; font-size: 1.3rem; font-weight: 800; padding: 0 8px; background: rgba(245, 158, 11, 0.14) !important; color: var(--text); }
+#page-cas .cas-xl td.cas-avg { min-width: 100px; font-size: 1.3rem; font-weight: 800; padding: 0 8px; background: rgba(16,185,129,.14) !important; }
+#page-cas .cas-xl td.cas-abs { min-width: 150px; padding: 0 6px; }
+#page-cas .cas-sel { display: inline-flex; align-items: center; justify-content: space-between; gap: 8px; min-width: 128px; padding: 10px 12px; border-radius: 10px; border: 2px solid #86efac; background: #f0fdf4; color: #047857; font-weight: 800; font-size: 1.05rem; cursor: pointer; }
+#page-cas .cas-sel i { font-style: normal; font-size: .85rem; opacity: .7; }
+#page-cas .cas-sel.off { border-color: #dc2626; background: #fee2e2; color: #b91c1c; }
+:root[data-theme="dark"] #page-cas .cas-sel { background: #0f2a22; color: #6ee7b7; border-color: #1f6b4f; }
+:root[data-theme="dark"] #page-cas .cas-sel.off { background: #4a1d24; color: #fca5a5; border-color: #dc2626; }
+#page-cas .cas-xl td.cas-in.abs { background: #fee2e2 !important; }
+#page-cas .cas-xl td.cas-in.abs input::placeholder { color: #dc2626; opacity: 1; font-weight: 800; }
+#page-cas .cas-xl tr.abrow td.cas-tot { color: #94a3b8; }
+#page-cas .cas-xl tr.abrow .cas-name { color: #b91c1c; }
+#page-cas .cas-xl td.cas-avg { min-width: 100px; }
+#page-cas .cas-xl td.cas-tot.err { color: #dc2626; }
+#page-cas .cas-xl tfoot td { position: sticky; bottom: 0; z-index: 2; height: 44px; font-size: 0.95rem; font-weight: 700; background: #fef3c7 !important; color: #78350f; }
+:root[data-theme="dark"] #page-cas .cas-xl tfoot td { background: #3b2f0c !important; color: #fcd34d; }
+#page-cas .cas-xl tfoot .cas-c-foot { left: 0; z-index: 4; text-align: left; padding-left: 12px; }
+#page-cas .cas-empty { padding: 36px 16px; text-align: center; opacity: 0.8; line-height: 1.8; }
+
+@media (max-width: 600px) {
+  #page-cas .cas-xl th, #page-cas .cas-xl td { height: 60px; }
+  #page-cas .cas-xl .cas-c-roll, #page-cas .cas-xl thead .cas-c-roll { min-width: 38px; width: 38px; font-size: 1rem; }
+  #page-cas .cas-xl .cas-c-name, #page-cas .cas-xl thead .cas-c-name { left: 38px; min-width: 140px; max-width: 140px; width: 140px; }
+  #page-cas .cas-name { height: 59px; padding: 0 6px; font-size: 1rem; white-space: normal; line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+  #page-cas .cas-xl thead th { min-width: 74px; font-size: 0.8rem; padding: 5px 3px; }
+  #page-cas .cas-xl td.cas-in { min-width: 70px; }
+  #page-cas .cas-xl input.cas-cell { height: 59px; font-size: 22px; }
+  #page-cas .cas-xl td.cas-tot { min-width: 84px; font-size: 1.15rem; }
+  #page-cas .cas-wrap { max-height: calc(100vh - 360px); }
+  #page-cas .cas-search input { font-size: 16px; }
+}
+
+/* ---------- PDF (প্রিন্ট) পাতা ---------- */
+.cas-pdf-page { font-family: 'Noto Sans Bengali', sans-serif; color: #000; page-break-after: always; break-after: page; padding: 0; }
+.cas-pdf-page:last-child { page-break-after: auto; break-after: auto; }
+.cas-pdf-head { text-align: center; border-bottom: 2px solid #000; padding-bottom: 6px; margin-bottom: 8px; }
+.cas-pdf-head h2 { font-size: 15pt; margin: 0; font-weight: 700; }
+.cas-pdf-head p { font-size: 9.5pt; margin: 2px 0 0; }
+.cas-pdf-title { font-size: 11pt; font-weight: 700; text-align: center; margin: 6px 0 8px; }
+.cas-pdf-page table { width: 100%; border-collapse: collapse; }
+.cas-pdf-page th, .cas-pdf-page td { border: 1.2px solid #222; padding: 3px 4px; text-align: center; font-size: 10pt; }
+.cas-pdf-page th { background: #e5e7eb; font-weight: 700; line-height: 1.25; }
+.cas-pdf-page td.nm { text-align: left; }
+.cas-pdf-page tr { page-break-inside: avoid; break-inside: avoid; }
+.cas-pdf-sign { display: flex; justify-content: space-between; margin-top: 44px; padding: 0 24px; font-size: 10pt; }
+.cas-pdf-sign div { width: 36%; border-top: 1.2px solid #000; text-align: center; padding-top: 4px; }
+/* স্টিকি নাম-কলাম জোড় সারিতেও অস্বচ্ছ থাকুক */
+#page-cas .cas-xl tbody tr:nth-child(even) td.cas-c-name { background: #f6f6ff; }
+:root[data-theme="dark"] #page-cas .cas-xl tbody tr:nth-child(even) td.cas-c-name { background: #1b2040; }
+
+/* কালপুরুষ ফন্ট */
+#page-cas, #page-cas button, #page-cas input, #page-cas select, #page-cas table { font-family: 'AcKalpurush','Kalpurush','Noto Sans Bengali',sans-serif !important; }
