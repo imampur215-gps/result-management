@@ -202,6 +202,9 @@
   }
   function renderTerms() {
     $('casTerms').innerHTML = TERM_LABELS.map((n, i) => `<button class="cas-term${i === ui.term ? ' on' : ''}" data-t="${i}">${n}</button>`).join('');
+    const tl = TERM_LABELS[ui.term].replace(' (চূড়ান্ত)', '');
+    if ($('casPdfSubj')) $('casPdfSubj').textContent = `⬇ ${tl} · এই বিষয়ের PDF`;
+    if ($('casPdfAll')) $('casPdfAll').textContent = `⬇ ${tl} · সব বিষয়ের PDF`;
   }
   function renderAsms() {
     $('casAsms').innerHTML = ASM_LABELS.map((n, i) => `<button class="cas-term${i === ui.asm ? ' on' : ''}" data-a="${i}">${n}</button>`).join('');
@@ -327,12 +330,13 @@
     });
   }
 
-  /* ---------- A4 PDF (ব্রাউজার প্রিন্ট → PDF সেভ; বাকি রিপোর্টের মতোই) ---------- */
+  /* ---------- A4 PDF (ব্রাউজার প্রিন্ট → PDF সেভ; বাকি রিপোর্টের মতোই) ----------
+     নির্বাচিত প্রান্তিকের জন্যই আলাদা PDF হয় (ধারাবাহিক মূল্যায়ন-১ ও ২ আলাদা পাতায়)। */
   function pdfPage(cls, sub, ti, a) {
     const m = fieldMax(cls), list = studentsOf(cls);
     let h = `<div class="cas-pdf-page"><div class="cas-pdf-head"><h2>${esc(schoolInfo.name || '')}</h2><p>${esc(schoolInfo.address || '')} · শিক্ষাবর্ষ ${esc(schoolInfo.year || '')}</p></div>`;
     h += `<div class="cas-pdf-title">ধারাবাহিক মূল্যায়ন নম্বরপত্র — ${CLASS_NAMES[cls]} — ${esc(subjName(cls, sub))} — ${TERM_LABELS[ti]} — ${ASM_LABELS[a]}</div>`;
-    h += '<table><thead><tr><th style="width:9%">রোল</th><th style="text-align:left">নাম</th>';
+    h += '<table><thead><tr><th class="c-roll">রোল</th><th class="c-name">নাম</th>';
     FIELD_LABELS.forEach((l, i) => { h += `<th>${l}<br>(${bnDigits(m[i])})</th>`; });
     h += `<th>ধারাবাহিক মোট<br>(${bnDigits(contMax(cls))})</th><th>দুটির গড়</th></tr></thead><tbody>`;
     list.forEach(s => {
@@ -341,23 +345,55 @@
       for (let i = 0; i < 4; i++) h += `<td>${ab ? (i === 0 ? 'অনুপস্থিত' : '') : cellStr(t[i])}</td>`;
       h += `<td><b>${ab ? '—' : (tot === null ? '' : bn(tot))}</b></td><td>${cm.absAll ? 'অনুপস্থিত' : bn(cm.avg)}</td></tr>`;
     });
-    h += '</tbody></table><div class="cas-pdf-sign"><div>বিষয় শিক্ষকের স্বাক্ষর</div><div>প্রধান শিক্ষকের স্বাক্ষর</div></div></div>';
+    h += '</tbody></table>';
+    h += '<div class="cas-pdf-sign"><div><span>বিষয় শিক্ষকের স্বাক্ষর</span></div><div><span>শ্রেণি শিক্ষকের স্বাক্ষর</span></div><div><span>প্রধান শিক্ষকের স্বাক্ষর</span></div></div></div>';
     return h;
   }
-  function printPdf(allSubjects) {
+  async function printPdf(allSubjects) {
     const list = studentsOf(ui.cls);
     if (!list.length) { showToast('এই শ্রেণিতে কোনো শিক্ষার্থী নেই', 'warning'); return; }
     const subs = allSubjects ? subjectsOf(ui.cls) : subjectsOf(ui.cls).filter(s => s.id === ui.subject);
+    const ti = ui.term;                                   // শুধু নির্বাচিত প্রান্তিক
     let html = '';
-    subs.forEach(sub => { for (let ti = 0; ti < 3; ti++) for (let a = 0; a < 2; a++) html += pdfPage(ui.cls, sub, ti, a); });
+    subs.forEach(sub => { for (let a = 0; a < 2; a++) html += pdfPage(ui.cls, sub, ti, a); });
+    try { if (typeof whenAnnualFontReady === 'function') await whenAnnualFontReady(); } catch (e) { }
     const area = $('printArea'); area.innerHTML = html;
-    const st = document.createElement('style'); st.id = 'casPrintStyle';
-    st.textContent = '@page { size: A4 portrait; margin: 10mm 10mm; }';
+    // সারির উচ্চতা শিক্ষার্থীর সংখ্যা অনুযায়ী: কম হলে ঢিলেঢালা, বেশি হলে ঘন
+    const n = list.length, fs = n <= 24 ? 12.5 : n <= 30 ? 11.5 : n <= 38 ? 10.5 : 10;
+    const signPad = n <= 24 ? 26 : n <= 30 ? 20 : 14;
+    const lineH = fs * 1.25 * 0.3528, pad = Math.max(0.4, Math.min(2.4, ((n <= 24 ? 188 : n <= 30 ? 194 : 200) / n - lineH - 0.4) / 2)).toFixed(2);
+    let st = $('casPrintStyle'); if (st) st.remove();
+    st = document.createElement('style'); st.id = 'casPrintStyle';
+    st.textContent = `
+      @page { size: A4 portrait; margin: 10mm; }
+      @media print {
+        html, body { height: auto !important; min-height: 0 !important; overflow: visible !important; margin: 0 !important; padding: 0 !important; background: #fff !important; }
+        body > *:not(#printArea) { display: none !important; }
+        #printArea { display: block !important; position: static !important; width: auto !important; margin: 0 !important; padding: 0 !important; }
+        #printArea .cas-pdf-page { font-family: 'AcKalpurush','Kalpurush','Noto Sans Bengali',sans-serif !important; color: #000 !important; background: #fff !important; page-break-after: always !important; break-after: page !important; page-break-inside: avoid !important; break-inside: avoid !important; }
+        #printArea .cas-pdf-page:last-child { page-break-after: auto !important; break-after: auto !important; }
+        #printArea .cas-pdf-page * { font-family: inherit !important; box-sizing: border-box !important; }
+        #printArea .cas-pdf-head { text-align: center !important; border-bottom: 0.6mm solid #000 !important; padding: 0 0 2mm !important; margin: 0 0 3mm !important; }
+        #printArea .cas-pdf-head h2 { font-size: 19pt !important; margin: 0 !important; font-weight: 700 !important; line-height: 1.35 !important; }
+        #printArea .cas-pdf-head p { font-size: 11.5pt !important; margin: 0.5mm 0 0 !important; }
+        #printArea .cas-pdf-title { font-size: 13pt !important; font-weight: 700 !important; text-align: center !important; margin: 0 0 3.5mm !important; padding: 0 !important; line-height: 1.4 !important; }
+        #printArea .cas-pdf-page table { width: 100% !important; border-collapse: collapse !important; table-layout: fixed !important; margin: 0 !important; }
+        #printArea .cas-pdf-page thead { display: table-header-group !important; }
+        #printArea .cas-pdf-page tr { page-break-inside: avoid !important; break-inside: avoid !important; }
+        #printArea .cas-pdf-page th, #printArea .cas-pdf-page td { border: 0.35mm solid #000 !important; padding: ${pad}mm 1.2mm !important; text-align: center !important; vertical-align: middle !important; font-size: ${fs}pt !important; line-height: 1.25 !important; margin: 0 !important; }
+        #printArea .cas-pdf-page th { background: #e5e7eb !important; font-weight: 700 !important; font-size: ${Math.min(fs, 11.5)}pt !important; padding: 1.8mm 1mm !important; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+        #printArea .cas-pdf-page th.c-roll { width: 9% !important; }
+        #printArea .cas-pdf-page th.c-name { width: 27% !important; }
+        #printArea .cas-pdf-page td.nm { text-align: left !important; padding-left: 2mm !important; }
+        #printArea .cas-pdf-sign { display: flex !important; justify-content: space-between !important; align-items: flex-end !important; gap: 10mm !important; margin: 0 !important; padding: ${signPad}mm 6mm 0 !important; page-break-inside: avoid !important; break-inside: avoid !important; }
+        #printArea .cas-pdf-sign > div { flex: 1 1 0 !important; border-top: 0.35mm solid #000 !important; text-align: center !important; padding: 1.5mm 0 0 !important; margin: 0 !important; font-size: 12pt !important; font-weight: 600 !important; }
+        #printArea .cas-pdf-sign > div span { display: inline !important; }
+      }`;
     document.head.appendChild(st);
     showToast('প্রিন্ট ডায়ালগে "PDF হিসেবে সংরক্ষণ" নির্বাচন করুন', 'success');
     setTimeout(() => {
       window.print();
-      setTimeout(() => { const s = $('casPrintStyle'); if (s) s.remove(); area.innerHTML = ''; }, 800);
+      setTimeout(() => { const s2 = $('casPrintStyle'); if (s2) s2.remove(); area.innerHTML = ''; }, 800);
     }, 350);
   }
 
