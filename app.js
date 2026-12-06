@@ -1080,16 +1080,25 @@ function getSummPassThreshold(cls) {
 
 // চূড়ান্ত মূল্যায়নের ফলাফল: ১ম, ২য় ও চূড়ান্ত — তিন প্রান্তিকের আবশ্যিক বিষয়ের মোট নম্বরের গড়
 // শতকরা গড় = (প্রান্তিকের মোট নম্বরের গড় / পূর্ণমান) × ১০০; পূর্ণমান = বিষয়সংখ্যা × ১০০ (১ম–২য়: ৩০০, ৩য়–৫ম: ৬০০)
+// বিশেষ নিয়ম: যে শিক্ষার্থী ১ম প্রান্তিক মূল্যায়নে অংশগ্রহণ করেনি (কোনো নম্বর নেই / সব অনুপস্থিত / সব নম্বর শূন্য)
+// কিন্তু ২য় প্রান্তিকে অংশগ্রহণ করেছে — তার চূড়ান্ত ফলাফল হবে ২য় প্রান্তিক ও চূড়ান্ত মূল্যায়ন — এই ২টির গড়।
+// অন্য সকল ক্ষেত্রে হিসাব আগের মতোই (যেসব প্রান্তিকে নম্বর আছে সেগুলোর গড়)।
+function didParticipateInTerm(studentId, term, cls) {
+  const st = getStudentCompulsoryStats(studentId, term, cls);
+  return !!(st.hasAny && st.total > 0);
+}
 function getStudentFinalCombinedAvg(studentId, cls) {
+  const skipFirst = !didParticipateInTerm(studentId, '1', cls) && didParticipateInTerm(studentId, '2', cls);
+  const termsUsed = [];
   let sumTotal = 0, n = 0;
-  ['1', '2', '3'].forEach(t => {
+  (skipFirst ? ['2', '3'] : ['1', '2', '3']).forEach(t => {
     const st = getStudentCompulsoryStats(studentId, t, cls);
-    if (st.hasAny) { sumTotal += st.total; n++; }
+    if (st.hasAny) { sumTotal += st.total; n++; termsUsed.push(t); }
   });
-  if (!n) return { avg: null, hasAny: false, avgTotal: null };
+  if (!n) return { avg: null, hasAny: false, avgTotal: null, termsUsed, skipFirst };
   const fullMarks = getCompulsorySubjects(parseInt(cls)).length * 100;
   const avgTotal = sumTotal / n;
-  return { avg: (avgTotal / fullMarks) * 100, hasAny: true, avgTotal };
+  return { avg: (avgTotal / fullMarks) * 100, hasAny: true, avgTotal, termsUsed, skipFirst };
 }
 
 // অবস্থান নির্ণয়ের মান — চূড়ান্ত মূল্যায়নে তিন প্রান্তিকের মোট নম্বরের গড়, অন্যথায় ওই প্রান্তিকের মোট নম্বর
@@ -1380,7 +1389,7 @@ function buildMarksheetHTML(studentId, term, opts = {}) {
         <strong>বিঃদ্রঃ</strong>
         গড় নম্বর, অর্জিত মাত্রা ও অবস্থান শুধুমাত্র আবশ্যিক বিষয়ের ভিত্তিতে নির্ধারিত।
         আবশ্যিক বিষয়ে ধারাবাহিক নম্বর ${contThreshold} এর অথবা সামষ্টিক নম্বর ${summThreshold} এর কম হলে সেই বিষয়ে অকৃতকার্য গণ্য হবে।
-        ${isFinalTerm ? `চূড়ান্ত মূল্যায়ন: শতকরা গড় = (১ম, ২য় ও চূড়ান্ত প্রান্তিকের মোট নম্বরের গড় ÷ ${bnDigits(compulsory.length * 100)}) × ১০০।` : ''}
+        ${isFinalTerm ? `চূড়ান্ত মূল্যায়ন: শতকরা গড় = (${combinedFinalAvg && combinedFinalAvg.skipFirst ? '২য় ও চূড়ান্ত — এই ২টি প্রান্তিকের' : '১ম, ২য় ও চূড়ান্ত প্রান্তিকের'} মোট নম্বরের গড় ÷ ${bnDigits(compulsory.length * 100)}) × ১০০।` : ''}
         ${isFinalTerm ? `চূড়ান্ত মূল্যায়ন: গড়/মাত্রা/অবস্থান = ১ম+২য়+চূড়ান্ত এর সমন্বিত গড়; টেবিলের নিচের গড় শুধু চূড়ান্তের নিজস্ব।` : ''}
       </div>
     </div>`;
