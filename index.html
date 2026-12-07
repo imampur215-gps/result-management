@@ -465,93 +465,144 @@
 
   <!-- Student Modal -->
   <div id="studentModal" class="modal hidden">
-    <div class="modal-content">
-      <div class="modal-header">
-        <h3 id="modalTitle">নতুন শিক্ষার্থী</h3>
-        <button class="close-btn" onclick="closeStudentModal()">✕</button>
+    <div class="modal-content stu-modal">
+      <div class="stu-head">
+        <div class="stu-head-ico">🎓</div>
+        <div class="stu-head-txt">
+          <h3 id="modalTitle">শিক্ষার্থী তথ্য ফরম</h3>
+          <p id="modalSub">নতুন শিক্ষার্থীর তথ্য যুক্ত করুন</p>
+        </div>
+        <button class="stu-close" onclick="closeStudentModal()" aria-label="বন্ধ করুন">✕</button>
       </div>
-      <div class="modal-body">
+      <div class="stu-body">
         <input type="hidden" id="editStudentId" />
-        <div class="form-row">
-          <div class="form-group">
-            <label>নাম *</label>
-            <input type="text" id="stuName" class="form-input" required />
+
+        <section class="stu-sec">
+          <h4><span class="stu-chip c1">১</span> শিক্ষার্থীর পরিচিতি</h4>
+          <div class="stu-grid">
+            <div class="form-group full">
+              <label>শিক্ষার্থীর নাম <i>*</i></label>
+              <input type="text" id="stuName" class="form-input" placeholder="পূর্ণ নাম লিখুন" required />
+            </div>
+            <div class="form-group">
+              <label>শ্রেণি <i>*</i></label>
+              <select id="stuClass" class="form-select" required>
+                <option value="1">১ম শ্রেণি</option>
+                <option value="2">২য় শ্রেণি</option>
+                <option value="3">৩য় শ্রেণি</option>
+                <option value="4">৪র্থ শ্রেণি</option>
+                <option value="5">৫ম শ্রেণি</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>রোল নং <i>*</i></label>
+              <input type="number" id="stuRoll" class="form-input" placeholder="যেমন: ১" required min="1" />
+            </div>
+            <div class="form-group">
+              <label>শাখা</label>
+              <select id="stuSection" class="form-select">
+                <option value="">— নেই —</option>
+                <option value="ক">ক</option>
+                <option value="খ">খ</option>
+                <option value="গ">গ</option>
+                <option value="ঘ">ঘ</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>লিঙ্গ <i>*</i></label>
+              <select id="stuGender" class="form-select">
+                <option value="বালক">বালক</option>
+                <option value="বালিকা">বালিকা</option>
+              </select>
+            </div>
           </div>
-          <div class="form-group">
-            <label>রোল নং *</label>
-            <input type="number" id="stuRoll" class="form-input" required min="1" />
+        </section>
+
+        <section class="stu-sec">
+          <h4><span class="stu-chip c2">২</span> পিতা-মাতা ও অভিভাবক</h4>
+          <div class="stu-grid">
+            <div class="form-group">
+              <label>পিতার নাম</label>
+              <input type="text" id="stuFather" class="form-input" />
+            </div>
+            <div class="form-group">
+              <label>মাতার নাম</label>
+              <input type="text" id="stuMother" class="form-input" />
+            </div>
+            <div class="form-group full">
+              <label>অভিভাবকের নাম <small>(পিতা-মাতার অবর্তমানে)</small></label>
+              <input type="text" id="stuGuardian" class="form-input" />
+            </div>
           </div>
-        </div>
-        <div class="form-row">
-          <div class="form-group">
-            <label>শ্রেণি *</label>
-            <select id="stuClass" class="form-select" required>
-              <option value="1">১ম শ্রেণি</option>
-              <option value="2">২য় শ্রেণি</option>
-              <option value="3">৩য় শ্রেণি</option>
-              <option value="4">৪র্থ শ্রেণি</option>
-              <option value="5">৫ম শ্রেণি</option>
-            </select>
+        </section>
+
+        <section class="stu-sec">
+          <h4><span class="stu-chip c3">৩</span> জন্ম তথ্য</h4>
+          <div class="stu-grid">
+            <div class="form-group">
+              <label>জন্ম তারিখ</label>
+              <input type="text" id="stuDob" class="form-input" placeholder="যেমন: ১৫/০৩/২০১৪" />
+            </div>
+            <div class="form-group">
+              <label>জন্ম নিবন্ধন নম্বর</label>
+              <input type="text" id="stuBirthReg" class="form-input" inputmode="numeric" />
+            </div>
           </div>
-          <div class="form-group">
-            <label>লিঙ্গ *</label>
-            <select id="stuGender" class="form-select">
-              <option value="ছেলে">ছেলে</option>
-              <option value="মেয়ে">মেয়ে</option>
-            </select>
+        </section>
+
+        <section class="stu-sec">
+          <h4><span class="stu-chip c4">৪</span> ঠিকানা</h4>
+          <div class="stu-grid g3">
+            <div class="form-group">
+              <label>গ্রাম</label>
+              <input type="text" id="stuVillage" class="form-input" />
+            </div>
+            <div class="form-group">
+              <label>ডাকঘর</label>
+              <input type="text" id="stuPostOffice" class="form-input" />
+            </div>
+            <div class="form-group">
+              <label>থানা</label>
+              <input type="text" id="stuThana" class="form-input" />
+            </div>
+            <div class="form-group">
+              <label>উপজেলা</label>
+              <input type="text" id="stuUpazila" class="form-input" />
+            </div>
+            <div class="form-group">
+              <label>জেলা</label>
+              <input type="text" id="stuDistrict" class="form-input" />
+            </div>
           </div>
-        </div>
-        <div class="form-row">
-          <div class="form-group">
-            <label>পিতার নাম</label>
-            <input type="text" id="stuFather" class="form-input" />
+        </section>
+
+        <section class="stu-sec">
+          <h4><span class="stu-chip c5">৫</span> অন্যান্য</h4>
+          <div class="stu-grid g3">
+            <div class="form-group">
+              <label>বিশেষ চাহিদা সম্পন্ন কি না</label>
+              <select id="stuSpecial" class="form-select">
+                <option value="না">না</option>
+                <option value="হ্যাঁ">হ্যাঁ</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>মোবাইল</label>
+              <input type="text" id="stuMobile" class="form-input" inputmode="tel" />
+            </div>
+            <div class="form-group">
+              <label>স্ট্যাটাস</label>
+              <select id="stuStatus" class="form-select">
+                <option value="active">সক্রিয়</option>
+                <option value="inactive">নিষ্ক্রিয়</option>
+              </select>
+            </div>
           </div>
-          <div class="form-group">
-            <label>মাতার নাম</label>
-            <input type="text" id="stuMother" class="form-input" />
-          </div>
-        </div>
-        <div class="form-row">
-          <div class="form-group">
-            <label>মোবাইল</label>
-            <input type="text" id="stuMobile" class="form-input" />
-          </div>
-          <div class="form-group">
-            <label>স্ট্যাটাস</label>
-            <select id="stuStatus" class="form-select">
-              <option value="active">সক্রিয়</option>
-              <option value="inactive">নিষ্ক্রিয়</option>
-            </select>
-          </div>
-        </div>
-        <div class="form-row">
-          <div class="form-group">
-            <label>গ্রাম (প্রত্যয়নপত্রের জন্য, ঐচ্ছিক)</label>
-            <input type="text" id="stuVillage" class="form-input" />
-          </div>
-          <div class="form-group">
-            <label>ডাকঘর</label>
-            <input type="text" id="stuPostOffice" class="form-input" />
-          </div>
-        </div>
-        <div class="form-row">
-          <div class="form-group">
-            <label>উপজেলা</label>
-            <input type="text" id="stuUpazila" class="form-input" />
-          </div>
-          <div class="form-group">
-            <label>জেলা</label>
-            <input type="text" id="stuDistrict" class="form-input" />
-          </div>
-        </div>
-        <div class="form-group">
-          <label>জন্ম তারিখ (জন্ম নিবন্ধন অনুযায়ী)</label>
-          <input type="text" id="stuDob" class="form-input" placeholder="যেমন: ১৫/০৩/২০১৪" />
-        </div>
+        </section>
       </div>
-      <div class="modal-footer">
+      <div class="stu-foot">
         <button class="btn btn-secondary" onclick="closeStudentModal()">বাতিল</button>
-        <button class="btn btn-primary" onclick="saveStudent()">💾 সংরক্ষণ</button>
+        <button class="btn btn-primary" onclick="saveStudent()">💾 সংরক্ষণ করুন</button>
       </div>
     </div>
   </div>

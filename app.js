@@ -413,9 +413,16 @@ function renderResultEntrySummary() {
 }
 
 // ========== STUDENTS ==========
+// লিঙ্গ: আগের ডেটায় 'ছেলে/মেয়ে' থাকলেও সর্বত্র 'বালক/বালিকা' দেখাবে
+function genderLabel(g) {
+  if (g === 'ছেলে' || g === 'বালক') return 'বালক';
+  if (g === 'মেয়ে' || g === 'বালিকা') return 'বালিকা';
+  return g || '';
+}
 function openStudentModal(id = null) {
   currentEditingId = id;
-  document.getElementById('modalTitle').textContent = id ? 'শিক্ষার্থী সম্পাদনা' : 'নতুন শিক্ষার্থী';
+  document.getElementById('modalTitle').textContent = 'শিক্ষার্থী তথ্য ফরম';
+  document.getElementById('modalSub').textContent = id ? 'শিক্ষার্থীর তথ্য সম্পাদনা করুন' : 'নতুন শিক্ষার্থীর তথ্য যুক্ত করুন';
   document.getElementById('editStudentId').value = id || '';
   if (id) {
     const s = data.students.find(x => x.id === id);
@@ -423,7 +430,12 @@ function openStudentModal(id = null) {
       document.getElementById('stuName').value = s.name;
       document.getElementById('stuRoll').value = s.roll;
       document.getElementById('stuClass').value = s.class;
-      document.getElementById('stuGender').value = s.gender;
+      document.getElementById('stuGender').value = genderLabel(s.gender) || 'বালক';
+      document.getElementById('stuSection').value = s.section || '';
+      document.getElementById('stuGuardian').value = s.guardian || '';
+      document.getElementById('stuBirthReg').value = s.birthReg || '';
+      document.getElementById('stuThana').value = s.thana || '';
+      document.getElementById('stuSpecial').value = s.special === 'হ্যাঁ' ? 'হ্যাঁ' : 'না';
       document.getElementById('stuFather').value = s.father || '';
       document.getElementById('stuMother').value = s.mother || '';
       document.getElementById('stuMobile').value = s.mobile || '';
@@ -438,12 +450,14 @@ function openStudentModal(id = null) {
     document.getElementById('stuName').value = '';
     document.getElementById('stuRoll').value = '';
     document.getElementById('stuClass').value = '1';
-    document.getElementById('stuGender').value = 'ছেলে';
+    document.getElementById('stuGender').value = 'বালক';
+    document.getElementById('stuSection').value = '';
+    document.getElementById('stuSpecial').value = 'না';
     document.getElementById('stuFather').value = '';
     document.getElementById('stuMother').value = '';
     document.getElementById('stuMobile').value = '';
     document.getElementById('stuStatus').value = 'active';
-    ['stuVillage','stuPostOffice','stuUpazila','stuDistrict','stuDob'].forEach(i => document.getElementById(i).value = '');
+    ['stuVillage','stuPostOffice','stuThana','stuUpazila','stuDistrict','stuDob','stuGuardian','stuBirthReg'].forEach(i => document.getElementById(i).value = '');
   }
   document.getElementById('studentModal').classList.remove('hidden');
 }
@@ -481,6 +495,11 @@ function saveStudent() {
         father: document.getElementById('stuFather').value.trim(),
         mother: document.getElementById('stuMother').value.trim(),
         mobile: document.getElementById('stuMobile').value.trim(),
+        section: document.getElementById('stuSection').value,
+        guardian: document.getElementById('stuGuardian').value.trim(),
+        birthReg: document.getElementById('stuBirthReg').value.trim(),
+        thana: document.getElementById('stuThana').value.trim(),
+        special: document.getElementById('stuSpecial').value,
         village: document.getElementById('stuVillage').value.trim(),
         postOffice: document.getElementById('stuPostOffice').value.trim(),
         upazila: document.getElementById('stuUpazila').value.trim(),
@@ -496,6 +515,11 @@ function saveStudent() {
       father: document.getElementById('stuFather').value.trim(),
       mother: document.getElementById('stuMother').value.trim(),
       mobile: document.getElementById('stuMobile').value.trim(),
+      section: document.getElementById('stuSection').value,
+      guardian: document.getElementById('stuGuardian').value.trim(),
+      birthReg: document.getElementById('stuBirthReg').value.trim(),
+      thana: document.getElementById('stuThana').value.trim(),
+      special: document.getElementById('stuSpecial').value,
       village: document.getElementById('stuVillage').value.trim(),
       postOffice: document.getElementById('stuPostOffice').value.trim(),
       upazila: document.getElementById('stuUpazila').value.trim(),
@@ -672,7 +696,7 @@ function renderStudentsTable() {
         </div>
       </td>
       <td>${CLASS_NAMES[s.class]}</td>
-      <td>${s.gender}</td>
+      <td>${genderLabel(s.gender)}</td>
       <td>${s.father || '—'}</td>
       <td><span class="status-badge ${statusClass}">${statusLabel}</span></td>
       <td>
@@ -1285,7 +1309,7 @@ function buildMarksheetHTML(studentId, term, opts = {}) {
         </div>
         <div class="ms-info-col">
           <div><strong>রোল নং:</strong> ${student.roll}</div>
-          <div><strong>লিঙ্গ:</strong> ${student.gender}</div>
+          <div><strong>লিঙ্গ:</strong> ${genderLabel(student.gender)}</div>
           <div><strong>মাতার নাম:</strong> ${student.mother || '—'}</div>
         </div>
       </div>

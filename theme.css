@@ -541,3 +541,137 @@
   #page-cert .cert-opts { display: flex; flex-wrap: wrap; gap: 0.6rem; align-items: flex-end; }
   #page-cert .cert-opt { display: flex; flex-direction: column; gap: 4px; font-size: 0.78rem; font-weight: 700; color: var(--text); flex: 1; min-width: 150px; }
 }
+
+/* ============================================================
+   শিক্ষার্থী তথ্য ফরম (মোডাল) — আধুনিক ডিজাইন
+   ============================================================ */
+@media screen {
+  .modal-content.stu-modal {
+    max-width: 780px; max-height: 92vh; padding: 0; overflow: hidden;
+    display: flex; flex-direction: column;
+    background: var(--card-bg, #fff); border-radius: 26px;
+    box-shadow: 0 30px 70px rgba(20, 26, 61, 0.38), 0 0 0 1px rgba(99, 102, 241, 0.12);
+  }
+  .stu-head {
+    position: relative; display: flex; align-items: center; gap: 0.9rem;
+    padding: 1.15rem 1.4rem; color: #fff; overflow: hidden;
+    background: linear-gradient(120deg, #141a3d 0%, #312e81 52%, #4f46e5 100%);
+  }
+  .stu-head::before {
+    content: ""; position: absolute; right: -40px; top: -60px; width: 190px; height: 190px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(251, 191, 36, 0.42), transparent 70%); pointer-events: none;
+  }
+  .stu-head::after {
+    content: ""; position: absolute; left: 38%; bottom: -80px; width: 170px; height: 170px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(56, 189, 248, 0.28), transparent 70%); pointer-events: none;
+  }
+  .stu-head > * { position: relative; z-index: 1; }
+  .stu-head-ico {
+    width: 50px; height: 50px; flex: none; display: grid; place-items: center; font-size: 1.55rem;
+    border-radius: 16px; background: rgba(255, 255, 255, 0.16); border: 1px solid rgba(255, 255, 255, 0.28);
+    backdrop-filter: blur(6px); box-shadow: 0 6px 18px rgba(0, 0, 0, 0.18);
+  }
+  .stu-head-txt { flex: 1; min-width: 0; }
+  .stu-head-txt h3 { margin: 0; font-size: 1.28rem; font-weight: 800; color: #fff; letter-spacing: 0.1px; }
+  .stu-head-txt p { margin: 2px 0 0; font-size: 0.82rem; color: rgba(255, 255, 255, 0.78); }
+  .stu-close {
+    width: 38px; height: 38px; flex: none; border-radius: 12px; cursor: pointer; font-size: 1rem; line-height: 1;
+    color: #fff; background: rgba(255, 255, 255, 0.14); border: 1px solid rgba(255, 255, 255, 0.26);
+    transition: background 0.18s, transform 0.18s;
+  }
+  .stu-close:hover { background: rgba(255, 255, 255, 0.28); transform: rotate(90deg); }
+
+  .stu-body {
+    flex: 1; overflow-y: auto; padding: 1.1rem 1.4rem 0.4rem;
+    background: linear-gradient(180deg, rgba(99, 102, 241, 0.05), transparent 160px), var(--bg, #f4f6fc);
+    scrollbar-width: thin; scrollbar-color: #b6bde8 transparent;
+  }
+  .stu-sec {
+    background: var(--card-bg, #fff); border: 1px solid var(--border, #dde1f3); border-radius: 18px;
+    padding: 0.95rem 1.05rem 1.05rem; margin-bottom: 0.9rem;
+    box-shadow: 0 2px 10px rgba(49, 46, 129, 0.05);
+  }
+  .stu-sec h4 {
+    display: flex; align-items: center; gap: 0.6rem; margin: 0 0 0.85rem;
+    font-size: 1rem; font-weight: 800; color: var(--ink, #141a3d);
+  }
+  .stu-chip {
+    width: 28px; height: 28px; flex: none; display: grid; place-items: center; border-radius: 10px;
+    font-size: 0.85rem; font-weight: 800; color: #fff; box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
+  }
+  .stu-chip.c1 { background: linear-gradient(135deg, #6366f1, #4338ca); }
+  .stu-chip.c2 { background: linear-gradient(135deg, #f59e0b, #d97706); }
+  .stu-chip.c3 { background: linear-gradient(135deg, #10b981, #047857); }
+  .stu-chip.c4 { background: linear-gradient(135deg, #0ea5e9, #0369a1); }
+  .stu-chip.c5 { background: linear-gradient(135deg, #ec4899, #be185d); }
+
+  .stu-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.8rem 0.9rem; }
+  .stu-grid.g3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .stu-grid .form-group { margin: 0; min-width: 0; }
+  .stu-grid .form-group.full { grid-column: 1 / -1; }
+  .stu-grid .form-group label {
+    display: block; margin: 0 0 0.3rem; font-size: 0.8rem; font-weight: 700; color: var(--text, #1f2347);
+  }
+  .stu-grid .form-group label i { color: #e11d48; font-style: normal; margin-left: 2px; }
+  .stu-grid .form-group label small { font-weight: 500; color: #7a82a8; }
+  .stu-grid .form-input, .stu-grid .form-select {
+    width: 100%; min-width: 0; padding: 0.68rem 0.85rem; font-size: 0.95rem;
+    border: 1.5px solid var(--border, #dde1f3); border-radius: 12px;
+    background-color: #f8f9ff; color: var(--text, #1f2347);
+    transition: border-color 0.18s, box-shadow 0.18s, background-color 0.18s;
+  }
+  .stu-grid .form-input::placeholder { color: #a3a9c9; }
+  .stu-grid .form-input:hover, .stu-grid .form-select:hover { border-color: #b4bbec; }
+  .stu-grid .form-input:focus, .stu-grid .form-select:focus {
+    outline: none; border-color: #6366f1; background-color: #fff;
+    box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.16);
+  }
+  .stu-grid .form-select {
+    appearance: none; -webkit-appearance: none; padding-right: 2.2rem; cursor: pointer;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%236366f1' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat: no-repeat; background-position: right 0.8rem center;
+  }
+
+  .stu-foot {
+    display: flex; justify-content: flex-end; gap: 0.7rem; padding: 0.85rem 1.4rem;
+    background: var(--card-bg, #fff); border-top: 1px solid var(--border, #dde1f3);
+    box-shadow: 0 -8px 22px rgba(49, 46, 129, 0.06);
+  }
+  .stu-foot .btn { padding: 0.7rem 1.35rem; border-radius: 13px; font-weight: 700; justify-content: center; }
+  .stu-foot .btn-secondary { background: #eef0ff; color: #3730a3; border: 1px solid #dde1f3; }
+  .stu-foot .btn-secondary:hover { background: #e0e4ff; }
+  .stu-foot .btn-primary {
+    background: linear-gradient(120deg, #4338ca, #6366f1); color: #fff;
+    box-shadow: 0 8px 20px rgba(67, 56, 202, 0.32);
+  }
+  .stu-foot .btn-primary:hover { transform: translateY(-1px); box-shadow: 0 12px 26px rgba(67, 56, 202, 0.4); }
+
+  /* ডার্ক মোড */
+  :root[data-theme="dark"] .modal-content.stu-modal { box-shadow: 0 30px 70px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(129, 140, 248, 0.22); }
+  :root[data-theme="dark"] .stu-body { background: linear-gradient(180deg, rgba(99, 102, 241, 0.1), transparent 160px), #0d1020; scrollbar-color: #3a4278 transparent; }
+  :root[data-theme="dark"] .stu-sec { background: #171b33; border-color: #2a3058; box-shadow: none; }
+  :root[data-theme="dark"] .stu-grid .form-input, :root[data-theme="dark"] .stu-grid .form-select { background-color: #11152b; border-color: #2a3058; color: #e4e7f8; }
+  :root[data-theme="dark"] .stu-grid .form-input:focus, :root[data-theme="dark"] .stu-grid .form-select:focus { background-color: #171b33; border-color: #818cf8; box-shadow: 0 0 0 4px rgba(129, 140, 248, 0.2); }
+  :root[data-theme="dark"] .stu-grid .form-input::placeholder { color: #6b73a0; }
+  :root[data-theme="dark"] .stu-grid .form-group label small { color: #9aa2cc; }
+  :root[data-theme="dark"] .stu-foot { background: #171b33; border-color: #2a3058; box-shadow: none; }
+  :root[data-theme="dark"] .stu-foot .btn-secondary { background: #232850; color: #c7d2fe; border-color: #2a3058; }
+
+  /* মোবাইল */
+  @media (max-width: 640px) {
+    .modal:has(.stu-modal) { padding: 0.5rem; align-items: flex-end; }
+    .modal-content.stu-modal { max-height: 96vh; border-radius: 22px 22px 16px 16px; }
+    .stu-head { padding: 0.95rem 1rem; }
+    .stu-head-ico { width: 42px; height: 42px; font-size: 1.3rem; border-radius: 13px; }
+    .stu-head-txt h3 { font-size: 1.1rem; }
+    .stu-body { padding: 0.8rem 0.8rem 0.3rem; }
+    .stu-sec { padding: 0.8rem 0.8rem 0.9rem; border-radius: 16px; }
+    .stu-grid, .stu-grid.g3 { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.7rem; }
+    .stu-grid .form-group.full { grid-column: 1 / -1; }
+    .stu-foot { padding: 0.7rem 0.9rem; }
+    .stu-foot .btn { flex: 1; }
+  }
+  @media (max-width: 380px) {
+    .stu-grid, .stu-grid.g3 { grid-template-columns: 1fr; }
+  }
+}
