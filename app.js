@@ -2135,7 +2135,9 @@ const CERT_CSS = `
 .ct-scale th, .ct-scale td { border: 0.3mm solid #000; padding: 0.7mm 1mm; text-align: center; }
 .ct-scale th { font-weight: bold; }
 .ct-ttl { position: relative; display: flex; align-items: flex-end; justify-content: center; margin-top: 1mm; }
-.ct-ttl h2 { margin: 0; font-size: 26pt; font-weight: bold; border-bottom: 0.5mm solid #000; line-height: 1.25; padding: 0 3mm; }
+.ct-banner { position: relative; width: 98mm; height: 14.5mm; display: flex; align-items: center; justify-content: center; }
+.ct-banner svg { position: absolute; left: 0; top: 0; width: 100%; height: 100%; display: block; }
+.ct-ttl h2 { position: relative; margin: 0; font-size: 27pt; font-weight: bold; color: #fff !important; line-height: 1.1; padding: 0; text-shadow: 0 0.3mm 0.7mm rgba(0, 0, 0, 0.35); }
 .ct-ttl .dt { position: absolute; right: 0; bottom: 1mm; font-size: 12pt; font-weight: bold; }
 .ct-body { position: relative; font-size: 16.5pt; line-height: 2.0; text-align: justify; margin-top: 3mm; flex: 1; }
 .ct-body p { margin: 0 0 1.5mm; }
@@ -2192,7 +2194,7 @@ function buildCertHTML(studentId) {
       <div class="ct-wt">${Array(22).fill('<div>' + Array(9).fill('প্রাথমিক শিক্ষা অধিদপ্তর').join(' ') + '</div>').join('')}</div>
       <img class="ct-wm" src="dpe-logo.png" alt="" />
       <div class="ct-top">
-        <div class="ct-serial">সিরিয়াল নং ঃ ${serialTxt ? `<span class="ct-v w2">${serialTxt}</span>` : '.....................'}</div>
+        <div class="ct-serial">সিরিয়াল নং ${serialTxt ? `<span class="ct-v w2">${serialTxt}</span>` : '.....................'}</div>
         <div class="ct-head">
           <img class="lg" src="bd-emblem.png" alt="" />
           <div class="g1">গণপ্রজাতন্ত্রী বাংলাদেশ সরকার</div>
@@ -2211,7 +2213,7 @@ function buildCertHTML(studentId) {
           ${si.emis ? `<div class="ad">ইএমআইএস কোডঃ ${si.emis}</div>` : ''}
           ${si.established ? `<div class="ad">বিদ্যালয় প্রতিষ্ঠার সনঃ ${si.established} ইং</div>` : ''}
       </div>
-      <div class="ct-ttl"><h2>প্রত্যয়নপত্র</h2><div class="dt">তারিখঃ ${dateTxt ? `<span class="ct-v w2">${dateTxt}</span>` : '...........................'} খ্রীঃ</div></div>
+      <div class="ct-ttl"><div class="ct-banner"><svg viewBox="0 0 980 140" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><polygon points="70,70 128,6 852,6 910,70 852,134 128,134" fill="#173b8f" stroke="#d9a82b" stroke-width="6" stroke-linejoin="round"/><polygon points="76,70 132,12 848,12 904,70" fill="#ffffff" opacity="0.07"/><polygon points="94,70 138,21 842,21 886,70 842,119 138,119" fill="none" stroke="#f0cf72" stroke-width="2.5" stroke-linejoin="round"/><polygon points="2,70 24,46 46,70 24,94" fill="#173b8f" stroke="#d9a82b" stroke-width="3.5"/><polygon points="978,70 956,46 934,70 956,94" fill="#173b8f" stroke="#d9a82b" stroke-width="3.5"/><polygon points="40,70 52,57 64,70 52,83" fill="#d9a82b"/><polygon points="940,70 928,57 916,70 928,83" fill="#d9a82b"/></svg><h2>প্রত্যয়নপত্র</h2></div><div class="dt">তারিখঃ ${dateTxt ? `<span class="ct-v w2">${dateTxt}</span>` : '...........................'} খ্রীঃ</div></div>
       <div class="ct-body">
         <p class="ind">এই মর্মে প্রত্যয়ন করা যাচ্ছে যে, ${v(s.name, 'w3')}, পিতাঃ ${v(s.father, 'w3')}, মাতাঃ ${v(s.mother, 'w3')}, গ্রামঃ ${v(s.village, 'w2')}, ডাকঘরঃ ${v(s.postOffice, 'w2')}, উপজেলাঃ ${v(s.upazila, 'w2')}, জেলাঃ ${v(s.district, 'w2')}। সে অত্র বিদ্যালয় থেকে ${v(si.year, 'w1')} ইং শিক্ষাবর্ষে ৫ম শ্রেণিতে অধ্যয়ন শেষে তৃতীয় প্রান্তিক মূল্যায়নে অংশগ্রহণ করে ${v(grade, 'w1')} গ্রেডে উত্তীর্ণ হয়েছে। তার শিখনের অর্জিত মাত্রা ${v(level, 'w2')}।</p>
         <p>তার শ্রেণি রোল নং ${v(s.roll, 'w1')}। জন্ম নিবন্ধন সনদ অনুযায়ী তার জন্ম তারিখ ${v(s.dob, 'w2')} খ্রীঃ।</p>
