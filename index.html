@@ -159,38 +159,49 @@
 
         <!-- Students -->
         <section id="page-students" class="page">
-          <div class="page-header">
-            <div class="filters">
-              <select id="filterClass" class="form-select">
-                <option value="">সব শ্রেণি</option>
-                <option value="1">১ম শ্রেণি</option>
-                <option value="2">২য় শ্রেণি</option>
-                <option value="3">৩য় শ্রেণি</option>
-                <option value="4">৪র্থ শ্রেণি</option>
-                <option value="5">৫ম শ্রেণি</option>
-              </select>
-              <select id="filterStatus" class="form-select">
-                <option value="">সব স্ট্যাটাস</option>
-                <option value="active">সক্রিয়</option>
-                <option value="inactive">নিষ্ক্রিয়</option>
-                <option value="graduated">স্নাতক</option>
-              </select>
-              <input type="text" id="searchStudent" class="form-input" placeholder="নাম বা রোল দিয়ে খুঁজুন..." />
+          <div class="stu-hero">
+            <div class="stu-hero-txt">
+              <h2>🎒 শিক্ষার্থী তালিকা ও সারসংক্ষেপ</h2>
+              <p id="stuSumLabel">সব শ্রেণি · সক্রিয় শিক্ষার্থীর সারসংক্ষেপ</p>
             </div>
-            <div style="display:flex;gap:0.6rem;flex-wrap:wrap">
-              <button class="btn btn-success" onclick="runAnnualPromotion()">🎓 বার্ষিক প্রমোশন কার্যকর করুন</button>
-              <button class="btn btn-primary" onclick="openStudentModal()">➕ নতুন শিক্ষার্থী</button>
+            <div class="stu-hero-actions">
+              <button class="btn stu-btn-reg" onclick="printClassRegister()">📋 শ্রেণি রেজিস্টার (PDF)</button>
+              <button class="btn stu-btn-promo" onclick="runAnnualPromotion()">🎓 বার্ষিক প্রমোশন</button>
+              <button class="btn stu-btn-new" onclick="openStudentModal()">➕ নতুন শিক্ষার্থী</button>
             </div>
           </div>
-          <div class="table-container">
-            <table class="data-table">
+
+          <div class="stu-summary" id="stuSummary"></div>
+
+          <div class="stu-toolbar">
+            <div class="stu-search"><span>🔍</span><input type="text" id="searchStudent" class="form-input" placeholder="নাম বা রোল দিয়ে খুঁজুন..." /></div>
+            <select id="filterClass" class="form-select">
+              <option value="">সব শ্রেণি</option>
+              <option value="1">১ম শ্রেণি</option>
+              <option value="2">২য় শ্রেণি</option>
+              <option value="3">৩য় শ্রেণি</option>
+              <option value="4">৪র্থ শ্রেণি</option>
+              <option value="5">৫ম শ্রেণি</option>
+            </select>
+            <select id="filterStatus" class="form-select">
+              <option value="">সব স্ট্যাটাস</option>
+              <option value="active">সক্রিয়</option>
+              <option value="inactive">নিষ্ক্রিয়</option>
+              <option value="graduated">স্নাতক</option>
+            </select>
+            <span class="stu-count" id="stuListCount"></span>
+          </div>
+
+          <div class="table-container stu-table-wrap">
+            <table class="data-table stu-table">
               <thead>
                 <tr>
                   <th>রোল</th>
-                  <th>নাম</th>
+                  <th>শিক্ষার্থী</th>
                   <th>শ্রেণি</th>
                   <th>লিঙ্গ</th>
-                  <th>পিতার নাম</th>
+                  <th>ধর্ম</th>
+                  <th class="c-father">পিতার নাম</th>
                   <th>স্ট্যাটাস</th>
                   <th>প্রমোশন</th>
                   <th>অ্যাকশন</th>
@@ -200,7 +211,6 @@
             </table>
           </div>
         </section>
-
         <!-- Results Entry -->
         <section id="page-results" class="page">
           <div class="page-header">
@@ -578,7 +588,18 @@
 
         <section class="stu-sec">
           <h4><span class="stu-chip c5">৫</span> অন্যান্য</h4>
-          <div class="stu-grid g3">
+          <div class="stu-grid">
+            <div class="form-group">
+              <label>ধর্ম</label>
+              <select id="stuReligion" class="form-select">
+                <option value="">— নির্বাচন করুন —</option>
+                <option value="মুসলিম">মুসলিম</option>
+                <option value="হিন্দু">হিন্দু</option>
+                <option value="বৌদ্ধ">বৌদ্ধ</option>
+                <option value="খ্রিস্টান">খ্রিস্টান</option>
+                <option value="অন্যান্য">অন্যান্য</option>
+              </select>
+            </div>
             <div class="form-group">
               <label>বিশেষ চাহিদা সম্পন্ন কি না</label>
               <select id="stuSpecial" class="form-select">

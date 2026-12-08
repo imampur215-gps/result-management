@@ -415,8 +415,10 @@ function renderResultEntrySummary() {
 // ========== STUDENTS ==========
 // লিঙ্গ: আগের ডেটায় 'ছেলে/মেয়ে' থাকলেও সর্বত্র 'বালক/বালিকা' দেখাবে
 function genderLabel(g) {
-  if (g === 'ছেলে' || g === 'বালক') return 'বালক';
-  if (g === 'মেয়ে' || g === 'বালিকা') return 'বালিকা';
+  // য় এর দুই রকম ইউনিকোড (U+09DF বা য + ়) একই ধরা হয়
+  const n = String(g || '').replace(/\u09AF\u09BC/g, '\u09DF');
+  if (n === 'ছেলে' || n === 'বালক') return 'বালক';
+  if (n === 'মেয়ে'.replace(/\u09AF\u09BC/g, '\u09DF') || n === 'বালিকা') return 'বালিকা';
   return g || '';
 }
 function openStudentModal(id = null) {
@@ -432,6 +434,7 @@ function openStudentModal(id = null) {
       document.getElementById('stuClass').value = s.class;
       document.getElementById('stuGender').value = genderLabel(s.gender) || 'বালক';
       document.getElementById('stuSection').value = s.section || '';
+      document.getElementById('stuReligion').value = s.religion || '';
       document.getElementById('stuGuardian').value = s.guardian || '';
       document.getElementById('stuBirthReg').value = s.birthReg || '';
       document.getElementById('stuThana').value = s.thana || '';
@@ -452,6 +455,7 @@ function openStudentModal(id = null) {
     document.getElementById('stuClass').value = '1';
     document.getElementById('stuGender').value = 'বালক';
     document.getElementById('stuSection').value = '';
+    document.getElementById('stuReligion').value = '';
     document.getElementById('stuSpecial').value = 'না';
     document.getElementById('stuFather').value = '';
     document.getElementById('stuMother').value = '';
@@ -496,6 +500,7 @@ function saveStudent() {
         mother: document.getElementById('stuMother').value.trim(),
         mobile: document.getElementById('stuMobile').value.trim(),
         section: document.getElementById('stuSection').value,
+        religion: document.getElementById('stuReligion').value,
         guardian: document.getElementById('stuGuardian').value.trim(),
         birthReg: document.getElementById('stuBirthReg').value.trim(),
         thana: document.getElementById('stuThana').value.trim(),
@@ -516,6 +521,7 @@ function saveStudent() {
       mother: document.getElementById('stuMother').value.trim(),
       mobile: document.getElementById('stuMobile').value.trim(),
       section: document.getElementById('stuSection').value,
+        religion: document.getElementById('stuReligion').value,
       guardian: document.getElementById('stuGuardian').value.trim(),
       birthReg: document.getElementById('stuBirthReg').value.trim(),
       thana: document.getElementById('stuThana').value.trim(),
@@ -653,10 +659,58 @@ function deleteStudent(id) {
   showToast('শিক্ষার্থী মুছে ফেলা হয়েছে', 'success');
 }
 
+// ========== শিক্ষার্থী পাতা: সারসংক্ষেপ, তালিকা ও শ্রেণি রেজিস্টার ==========
+const STU_RELIGIONS = ['মুসলিম', 'হিন্দু', 'বৌদ্ধ', 'খ্রিস্টান', 'অন্যান্য'];
+function stuEsc(v) { return String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+
+// স্ট্যাটাস ফিল্টার অনুযায়ী তালিকা (ফিল্টার ফাঁকা হলে শুধু সক্রিয়) — সারসংক্ষেপ ও রেজিস্টারে একই নিয়ম
+function stuListFor(cls, status) {
+  let l = data.students.filter(s => !cls || s.class == cls);
+  if (status === 'inactive') l = l.filter(s => s.status === 'inactive');
+  else if (status === 'graduated') l = l.filter(s => s.status === 'graduated');
+  else l = l.filter(s => isActiveStudent(s));
+  return l.sort((x, y) => x.class - y.class || x.roll - y.roll);
+}
+function stuSummarize(list) {
+  const r = { total: list.length, boy: 0, girl: 0, special: 0, none: 0, rel: {} };
+  STU_RELIGIONS.forEach(x => r.rel[x] = 0);
+  list.forEach(s => {
+    const g = genderLabel(s.gender);
+    if (g === 'বালক') r.boy++; else if (g === 'বালিকা') r.girl++;
+    if (s.special === 'হ্যাঁ') r.special++;
+    if (s.religion && r.rel[s.religion] !== undefined) r.rel[s.religion]++; else r.none++;
+  });
+  return r;
+}
+
+function renderStudentsSummary() {
+  const el = document.getElementById('stuSummary');
+  if (!el) return;
+  const cls = document.getElementById('filterClass').value;
+  const st = document.getElementById('filterStatus').value;
+  const sm = stuSummarize(stuListFor(cls, st));
+  const stTxt = st === 'inactive' ? 'নিষ্ক্রিয়' : st === 'graduated' ? 'স্নাতক' : 'সক্রিয়';
+  document.getElementById('stuSumLabel').textContent = `${cls ? CLASS_NAMES[cls] : 'সব শ্রেণি'} · ${stTxt} শিক্ষার্থীর সারসংক্ষেপ`;
+  const cards = [
+    ['👥', 'মোট শিক্ষার্থী', sm.total, 'c-total'],
+    ['👦', 'বালক', sm.boy, 'c-boy'],
+    ['👧', 'বালিকা', sm.girl, 'c-girl'],
+    ['🕌', 'মুসলিম', sm.rel['মুসলিম'], 'c-mus'],
+    ['🛕', 'হিন্দু', sm.rel['হিন্দু'], 'c-hin'],
+    ['☸️', 'বৌদ্ধ', sm.rel['বৌদ্ধ'], 'c-bud'],
+    ['✝️', 'খ্রিস্টান', sm.rel['খ্রিস্টান'], 'c-chr'],
+    ['♿', 'বিশেষ চাহিদা', sm.special, 'c-spe']
+  ];
+  if (sm.rel['অন্যান্য']) cards.splice(7, 0, ['🌐', 'অন্যান্য ধর্ম', sm.rel['অন্যান্য'], 'c-oth']);
+  el.innerHTML = cards.map(c => `<div class="stu-sum-card ${c[3]}"><span class="ico">${c[0]}</span><div><b>${bnDigits(c[2])}</b><small>${c[1]}</small></div></div>`).join('')
+    + (sm.none ? `<div class="stu-sum-note">ℹ️ ${bnDigits(sm.none)} জনের ধর্ম উল্লেখ নেই (শিক্ষার্থী সম্পাদনা করে ধর্ম নির্বাচন করুন)</div>` : '');
+}
+
 function renderStudentsTable() {
   const filterClass = document.getElementById('filterClass').value;
   const filterStatus = document.getElementById('filterStatus').value;
   const search = document.getElementById('searchStudent').value.trim().toLowerCase();
+  renderStudentsSummary();
 
   let list = [...data.students];
   if (filterClass) list = list.filter(s => s.class == filterClass);
@@ -669,51 +723,140 @@ function renderStudentsTable() {
     );
   }
   list.sort((a, b) => a.class - b.class || a.roll - b.roll);
+  const cnt = document.getElementById('stuListCount');
+  if (cnt) cnt.textContent = `${bnDigits(list.length)} জন দেখানো হচ্ছে`;
 
   const tbody = document.getElementById('studentsTableBody');
   if (list.length === 0) {
-    tbody.innerHTML = `<tr><td colspan="8" style="text-align:center;padding:2rem;color:#94a3b8;">কোনো শিক্ষার্থী পাওয়া যায়নি</td></tr>`;
+    tbody.innerHTML = `<tr><td colspan="9" class="stu-empty"><div>🔎</div>কোনো শিক্ষার্থী পাওয়া যায়নি</td></tr>`;
     return;
   }
 
   tbody.innerHTML = list.map(s => {
     const isActive = isActiveStudent(s);
     const isGraduated = s.status === 'graduated';
-    const statusLabel = isGraduated ? 'স্নাতক' : (isActive ? 'সক্রিয়' : 'নিষ্ক্রিয়');
+    const statusLabel = isGraduated ? 'স্নাতক' : (isActive ? 'সক্রিয়' : 'নিষ্ক্রিয়');
     const statusClass = isGraduated ? 'graduated' : (isActive ? 'active' : 'inactive');
     const promoted = isActive ? getPromotionDefault(s) : false;
     const promoLabel = parseInt(s.class) === 5 ? 'স্নাতক (৫ম শ্রেণি সমাপন)' : 'পরবর্তী শ্রেণিতে উত্তীর্ণ';
+    const g = genderLabel(s.gender);
+    const gcls = g === 'বালিকা' ? 'girl' : 'boy';
+    const initial = stuEsc((s.name || '?').trim().charAt(0) || '?');
+    const sub = [s.section ? 'শাখা ' + s.section : '', s.special === 'হ্যাঁ' ? '♿ বিশেষ চাহিদা' : ''].filter(Boolean).join(' · ');
     return `
     <tr class="${isActive ? '' : 'inactive-row'}">
-      <td><strong>${s.roll}</strong></td>
+      <td><span class="stu-roll">${stuEsc(s.roll)}</span></td>
       <td>
-        ${s.name}
-        <div style="margin-top:4px;display:flex;gap:4px;">
-          <button class="btn-active" onclick="toggleStudentStatus('${s.id}')" title="সক্রিয় করুন"
-            ${isActive ? 'style="opacity:0.5"' : ''}>সক্রিয়</button>
-          <button class="btn-inactive" onclick="toggleStudentStatus('${s.id}')" title="নিষ্ক্রিয় করুন"
-            ${!isActive ? 'style="opacity:0.5"' : ''}>নিষ্ক্রিয়</button>
+        <div class="stu-cell">
+          <span class="stu-av ${gcls}">${initial}</span>
+          <div class="stu-nm"><b>${stuEsc(s.name)}</b>${sub ? `<small>${stuEsc(sub)}</small>` : ''}</div>
         </div>
       </td>
-      <td>${CLASS_NAMES[s.class]}</td>
-      <td>${genderLabel(s.gender)}</td>
-      <td>${s.father || '—'}</td>
-      <td><span class="status-badge ${statusClass}">${statusLabel}</span></td>
+      <td><span class="stu-chip-cls">${CLASS_NAMES[s.class]}</span></td>
+      <td><span class="stu-gen ${gcls}">${g === 'বালিকা' ? '👧' : '👦'} ${stuEsc(g)}</span></td>
+      <td>${s.religion ? `<span class="stu-rel">${stuEsc(s.religion)}</span>` : '<span class="stu-dash">—</span>'}</td>
+      <td class="c-father">${s.father ? stuEsc(s.father) : '<span class="stu-dash">—</span>'}</td>
+      <td>
+        <div class="stu-status">
+          ${isGraduated ? '' : `<label class="stu-switch" title="${isActive ? 'নিষ্ক্রিয় করুন' : 'সক্রিয় করুন'}"><input type="checkbox" ${isActive ? 'checked' : ''} onchange="toggleStudentStatus('${s.id}')" /><i></i></label>`}
+          <span class="status-badge ${statusClass}">${statusLabel}</span>
+        </div>
+      </td>
       <td>
         ${isActive ? `
         <label class="promote-check" title="${promoLabel}">
           <input type="checkbox" onchange="toggleStudentPromotion('${s.id}')" ${promoted ? 'checked' : ''} />
           <span>${promoLabel}</span>
-        </label>` : '—'}
+        </label>` : '<span class="stu-dash">—</span>'}
       </td>
       <td>
         <div class="action-btns">
-          <button class="btn btn-sm btn-primary" onclick="openStudentModal('${s.id}')">✏️</button>
-          <button class="btn btn-sm btn-danger" onclick="deleteStudent('${s.id}')">🗑️</button>
+          <button class="stu-ico-btn edit" onclick="openStudentModal('${s.id}')" title="সম্পাদনা">✏️</button>
+          <button class="stu-ico-btn del" onclick="deleteStudent('${s.id}')" title="মুছুন">🗑️</button>
         </div>
       </td>
     </tr>`;
   }).join('');
+}
+
+// ---------- শ্রেণিভিত্তিক শিক্ষার্থী রেজিস্টার (A4 ল্যান্ডস্কেপ PDF) ----------
+function regPageHtml(cls, list, first) {
+  const sm = stuSummarize(list);
+  const boxes = [['মোট', sm.total], ['বালক', sm.boy], ['বালিকা', sm.girl], ['মুসলিম', sm.rel['মুসলিম']], ['হিন্দু', sm.rel['হিন্দু']], ['বৌদ্ধ', sm.rel['বৌদ্ধ']], ['খ্রিস্টান', sm.rel['খ্রিস্টান']], ['অন্যান্য', sm.rel['অন্যান্য']], ['বিশেষ চাহিদা', sm.special]];
+  let h = `<div class="reg-page"><div class="reg-head"><h2>${stuEsc(schoolInfo.name || '')}</h2><p>${stuEsc(schoolInfo.address || '')} · শিক্ষাবর্ষ ${stuEsc(schoolInfo.year || '')}</p></div>`;
+  h += `<div class="reg-title">শ্রেণিভিত্তিক শিক্ষার্থী রেজিস্টার — ${CLASS_NAMES[cls]}</div>`;
+  h += '<div class="reg-sum">' + boxes.map(b => `<div><span>${b[0]}</span><b>${bnDigits(b[1])}</b></div>`).join('') + '</div>';
+  h += '<table><thead><tr><th class="w1">রোল</th><th class="w2">শিক্ষার্থীর নাম</th><th class="w3">লিঙ্গ</th><th class="w4">ধর্ম</th><th class="w5">পিতার নাম</th><th class="w5">মাতার নাম</th><th class="w6">জন্ম তারিখ</th><th class="w7">জন্ম নিবন্ধন নং</th><th class="w6">মোবাইল</th><th class="w8">ঠিকানা</th></tr></thead><tbody>';
+  list.forEach(s => {
+    const addr = [s.village, s.postOffice].filter(Boolean).join(', ');
+    h += `<tr><td>${stuEsc(s.roll)}</td><td class="l">${stuEsc(s.name)}</td><td>${stuEsc(genderLabel(s.gender))}</td><td>${stuEsc(s.religion || '')}</td><td class="l">${stuEsc(s.father || '')}</td><td class="l">${stuEsc(s.mother || '')}</td><td>${stuEsc(s.dob || '')}</td><td>${stuEsc(s.birthReg || '')}</td><td>${stuEsc(s.mobile || '')}</td><td class="l">${stuEsc(addr)}</td></tr>`;
+  });
+  h += '</tbody></table><div class="reg-sign"><div>শ্রেণি শিক্ষকের স্বাক্ষর</div><div>প্রধান শিক্ষকের স্বাক্ষর</div></div></div>';
+  return h;
+}
+async function printClassRegister() {
+  const cls = document.getElementById('filterClass').value;
+  const st = document.getElementById('filterStatus').value;
+  const classes = cls ? [parseInt(cls)] : [1, 2, 3, 4, 5];
+  let html = '', shown = 0;
+  const rows = [];
+  classes.forEach(c => {
+    const list = stuListFor(c, st);
+    if (!list.length) return;
+    html += regPageHtml(c, list, shown === 0); shown++;
+    rows.push([c, stuSummarize(list)]);
+  });
+  if (!shown) { showToast('এই শ্রেণিতে কোনো শিক্ষার্থী নেই', 'warning'); return; }
+  if (shown > 1) {
+    const tot = { total: 0, boy: 0, girl: 0, special: 0, rel: {} };
+    STU_RELIGIONS.forEach(x => tot.rel[x] = 0);
+    html += `<div class="reg-page"><div class="reg-head"><h2>${stuEsc(schoolInfo.name || '')}</h2><p>${stuEsc(schoolInfo.address || '')} · শিক্ষাবর্ষ ${stuEsc(schoolInfo.year || '')}</p></div><div class="reg-title">সকল শ্রেণির শিক্ষার্থী সারসংক্ষেপ</div><table class="sumtab"><thead><tr><th>শ্রেণি</th><th>মোট</th><th>বালক</th><th>বালিকা</th><th>মুসলিম</th><th>হিন্দু</th><th>বৌদ্ধ</th><th>খ্রিস্টান</th><th>অন্যান্য</th><th>বিশেষ চাহিদা</th></tr></thead><tbody>`;
+    rows.forEach(([c, m]) => {
+      tot.total += m.total; tot.boy += m.boy; tot.girl += m.girl; tot.special += m.special; STU_RELIGIONS.forEach(x => tot.rel[x] += m.rel[x]);
+      html += `<tr><td>${CLASS_NAMES[c]}</td><td>${bnDigits(m.total)}</td><td>${bnDigits(m.boy)}</td><td>${bnDigits(m.girl)}</td><td>${bnDigits(m.rel['মুসলিম'])}</td><td>${bnDigits(m.rel['হিন্দু'])}</td><td>${bnDigits(m.rel['বৌদ্ধ'])}</td><td>${bnDigits(m.rel['খ্রিস্টান'])}</td><td>${bnDigits(m.rel['অন্যান্য'])}</td><td>${bnDigits(m.special)}</td></tr>`;
+    });
+    html += `<tr class="tot"><td>সর্বমোট</td><td>${bnDigits(tot.total)}</td><td>${bnDigits(tot.boy)}</td><td>${bnDigits(tot.girl)}</td><td>${bnDigits(tot.rel['মুসলিম'])}</td><td>${bnDigits(tot.rel['হিন্দু'])}</td><td>${bnDigits(tot.rel['বৌদ্ধ'])}</td><td>${bnDigits(tot.rel['খ্রিস্টান'])}</td><td>${bnDigits(tot.rel['অন্যান্য'])}</td><td>${bnDigits(tot.special)}</td></tr></tbody></table><div class="reg-sign one"><div>প্রধান শিক্ষকের স্বাক্ষর</div></div></div>`;
+  }
+  try { if (typeof whenAnnualFontReady === 'function') await whenAnnualFontReady(); } catch (e) { }
+  const area = document.getElementById('printArea'); area.innerHTML = html;
+  let sty = document.getElementById('regPrintStyle'); if (sty) sty.remove();
+  sty = document.createElement('style'); sty.id = 'regPrintStyle';
+  sty.textContent = `
+    @page { size: A4 landscape; margin: 9mm; }
+    @media print {
+      html, body { height: auto !important; min-height: 0 !important; overflow: visible !important; margin: 0 !important; padding: 0 !important; background: #fff !important; }
+      body > *:not(#printArea) { display: none !important; }
+      #printArea { display: block !important; position: static !important; width: auto !important; margin: 0 !important; padding: 0 !important; }
+      #printArea .reg-page { font-family: 'AcKalpurush','Kalpurush','Noto Sans Bengali',sans-serif !important; color: #000 !important; background: #fff !important; page-break-after: always !important; break-after: page !important; }
+      #printArea .reg-page:last-child { page-break-after: auto !important; break-after: auto !important; }
+      #printArea .reg-page * { font-family: inherit !important; box-sizing: border-box !important; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+      #printArea .reg-head { text-align: center !important; border-bottom: 0.6mm solid #000 !important; padding: 0 0 1.5mm !important; margin: 0 0 2mm !important; }
+      #printArea .reg-head h2 { font-size: 18pt !important; margin: 0 !important; font-weight: 700 !important; line-height: 1.3 !important; }
+      #printArea .reg-head p { font-size: 11pt !important; margin: 0 !important; }
+      #printArea .reg-title { font-size: 13.5pt !important; font-weight: 700 !important; text-align: center !important; margin: 0 0 2.5mm !important; }
+      #printArea .reg-sum { display: flex !important; gap: 2mm !important; margin: 0 0 3mm !important; }
+      #printArea .reg-sum > div { flex: 1 1 0 !important; border: 0.35mm solid #000 !important; border-radius: 1.5mm !important; text-align: center !important; padding: 1mm 0.5mm !important; background: #eef2ff !important; }
+      #printArea .reg-sum span { display: block !important; font-size: 9.5pt !important; font-weight: 600 !important; }
+      #printArea .reg-sum b { display: block !important; font-size: 13pt !important; line-height: 1.2 !important; }
+      #printArea .reg-page table { width: 100% !important; border-collapse: collapse !important; table-layout: fixed !important; margin: 0 !important; }
+      #printArea .reg-page thead { display: table-header-group !important; }
+      #printArea .reg-page tr { page-break-inside: avoid !important; break-inside: avoid !important; }
+      #printArea .reg-page th, #printArea .reg-page td { border: 0.3mm solid #000 !important; padding: 1.1mm 1mm !important; text-align: center !important; vertical-align: middle !important; font-size: 10pt !important; line-height: 1.25 !important; word-wrap: break-word !important; overflow-wrap: anywhere !important; }
+      #printArea .reg-page td.l { text-align: left !important; padding-left: 1.5mm !important; }
+      #printArea .reg-page th { background: #e5e7eb !important; font-weight: 700 !important; font-size: 10pt !important; }
+      #printArea .reg-page th.w1 { width: 5% !important; } #printArea .reg-page th.w2 { width: 16% !important; } #printArea .reg-page th.w3 { width: 6% !important; } #printArea .reg-page th.w4 { width: 7% !important; } #printArea .reg-page th.w5 { width: 13% !important; } #printArea .reg-page th.w6 { width: 9% !important; } #printArea .reg-page th.w7 { width: 12% !important; } #printArea .reg-page th.w8 { width: 10% !important; }
+      #printArea .reg-page table.sumtab th, #printArea .reg-page table.sumtab td { font-size: 12pt !important; padding: 2.2mm 1mm !important; }
+      #printArea .reg-page table.sumtab tr.tot td { font-weight: 700 !important; background: #eef2ff !important; }
+      #printArea .reg-sign { display: flex !important; justify-content: space-between !important; gap: 40mm !important; margin: 0 !important; padding: 16mm 14mm 0 !important; page-break-inside: avoid !important; break-inside: avoid !important; }
+      #printArea .reg-sign.one { justify-content: flex-end !important; }
+      #printArea .reg-sign > div { flex: 0 0 62mm !important; border-top: 0.35mm solid #000 !important; text-align: center !important; padding: 1.2mm 0 0 !important; font-size: 11.5pt !important; font-weight: 600 !important; }
+    }`;
+  document.head.appendChild(sty);
+  showToast('প্রিন্ট ডায়ালগে "PDF হিসেবে সংরক্ষণ" নির্বাচন করুন', 'success');
+  setTimeout(() => {
+    window.print();
+    setTimeout(() => { const x = document.getElementById('regPrintStyle'); if (x) x.remove(); area.innerHTML = ''; }, 800);
+  }, 350);
 }
 
 // ========== RESULTS ==========
