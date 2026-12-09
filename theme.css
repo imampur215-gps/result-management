@@ -795,3 +795,14 @@
     #page-students .stu-table th.c-father, #page-students .stu-table td.c-father { display: none; }
   }
 }
+
+/* জন্ম তারিখ → বয়স-গ্রুপ ইঙ্গিত */
+@media screen {
+  .stu-hint { display: block; margin-top: 0.4rem; padding: 0.4rem 0.65rem; border-radius: 10px; font-size: 0.78rem; font-weight: 700; line-height: 1.4; color: #3730a3; background: #eef0ff; border: 1px solid #d9dcf7; }
+  .stu-hint.warn { color: #92400e; background: #fffbeb; border-color: #fcd34d; }
+  .stu-hint.hidden { display: none; }
+  .stu-grid .form-select:disabled { opacity: 1; background-color: #e8ecff; color: #312e81; cursor: not-allowed; font-weight: 700; }
+  :root[data-theme="dark"] .stu-hint { color: #c7d2fe; background: #1d2242; border-color: #2a3058; }
+  :root[data-theme="dark"] .stu-hint.warn { color: #fcd34d; background: #2a2210; border-color: #6b5314; }
+  :root[data-theme="dark"] .stu-grid .form-select:disabled { background-color: #232850; color: #c7d2fe; }
+}

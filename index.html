@@ -177,6 +177,9 @@
             <div class="stu-search"><span>🔍</span><input type="text" id="searchStudent" class="form-input" placeholder="নাম বা রোল দিয়ে খুঁজুন..." /></div>
             <select id="filterClass" class="form-select">
               <option value="">সব শ্রেণি</option>
+              <option value="0">প্রাক-প্রাথমিক (সব)</option>
+              <option value="pp4">প্রাক-প্রাথমিক · ৪+ বছর</option>
+              <option value="pp5">প্রাক-প্রাথমিক · ৫+ বছর</option>
               <option value="1">১ম শ্রেণি</option>
               <option value="2">২য় শ্রেণি</option>
               <option value="3">৩য় শ্রেণি</option>
@@ -496,12 +499,20 @@
             </div>
             <div class="form-group">
               <label>শ্রেণি <i>*</i></label>
-              <select id="stuClass" class="form-select" required>
+              <select id="stuClass" class="form-select" required onchange="stuToggleAge()">
+                <option value="0">প্রাক-প্রাথমিক</option>
                 <option value="1">১ম শ্রেণি</option>
                 <option value="2">২য় শ্রেণি</option>
                 <option value="3">৩য় শ্রেণি</option>
                 <option value="4">৪র্থ শ্রেণি</option>
                 <option value="5">৫ম শ্রেণি</option>
+              </select>
+            </div>
+            <div class="form-group hidden" id="stuAgeWrap">
+              <label>বয়সভিত্তিক গ্রুপ <i>*</i></label>
+              <select id="stuAge" class="form-select">
+                <option value="৪+">৪+ বছর</option>
+                <option value="৫+">৫+ বছর</option>
               </select>
             </div>
             <div class="form-group">
@@ -551,7 +562,8 @@
           <div class="stu-grid">
             <div class="form-group">
               <label>জন্ম তারিখ</label>
-              <input type="text" id="stuDob" class="form-input" placeholder="যেমন: ১৫/০৩/২০১৪" />
+              <input type="text" id="stuDob" class="form-input" placeholder="যেমন: ১৫/০৩/২০২১" inputmode="numeric" autocomplete="off" oninput="stuAutoAge()" />
+              <small id="stuAgeHint" class="stu-hint hidden"></small>
             </div>
             <div class="form-group">
               <label>জন্ম নিবন্ধন নম্বর</label>
