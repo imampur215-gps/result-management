@@ -870,19 +870,26 @@ function renderStudentsTable() {
 }
 
 // ---------- শ্রেণিভিত্তিক শিক্ষার্থী রেজিস্টার (A4 ল্যান্ডস্কেপ PDF) ----------
+const REG_PER_PAGE = 16;   // প্রতি পাতায় ১৬ জন
 function regPageHtml(cls, list, first) {
   const sm = stuSummarize(list);
   const boxes = [['মোট', sm.total], ['বালক', sm.boy], ['বালিকা', sm.girl], ['মুসলিম', sm.rel['মুসলিম']], ['হিন্দু', sm.rel['হিন্দু']], ['বৌদ্ধ', sm.rel['বৌদ্ধ']], ['খ্রিস্টান', sm.rel['খ্রিস্টান']], ['অন্যান্য', sm.rel['অন্যান্য']], ['বিশেষ চাহিদা', sm.special]];
-  let h = `<div class="reg-page"><div class="reg-head"><h2>${stuEsc(schoolInfo.name || '')}</h2><p>${stuEsc(schoolInfo.address || '')} · শিক্ষাবর্ষ ${stuEsc(schoolInfo.year || '')}</p></div>`;
-  h += `<div class="reg-title">শ্রেণিভিত্তিক শিক্ষার্থী রেজিস্টার — ${stuGroupLabel(String(cls))}</div>`;
-  h += '<div class="reg-sum">' + boxes.map(b => `<div><span>${b[0]}</span><b>${bnDigits(b[1])}</b></div>`).join('') + '</div>';
-  h += '<table><thead><tr><th class="w1">রোল</th><th class="w2">শিক্ষার্থীর নাম</th><th class="w3">লিঙ্গ</th><th class="w4">ধর্ম</th><th class="w5">পিতার নাম</th><th class="w5">মাতার নাম</th><th class="w6">জন্ম তারিখ</th><th class="w7">জন্ম নিবন্ধন নং</th><th class="w6">মোবাইল</th><th class="w8">ঠিকানা</th></tr></thead><tbody>';
-  list.forEach(s => {
-    const addr = [s.village, s.postOffice].filter(Boolean).join(', ');
-    h += `<tr><td>${stuEsc(s.roll)}</td><td class="l">${stuEsc(s.name)}</td><td>${stuEsc(genderLabel(s.gender))}</td><td>${stuEsc(s.religion || '')}</td><td class="l">${stuEsc(s.father || '')}</td><td class="l">${stuEsc(s.mother || '')}</td><td>${stuEsc(s.dob || '')}</td><td>${stuEsc(s.birthReg || '')}</td><td>${stuEsc(s.mobile || '')}</td><td class="l">${stuEsc(addr)}</td></tr>`;
-  });
-  h += '</tbody></table><div class="reg-sign"><div>শ্রেণি শিক্ষকের স্বাক্ষর</div><div>প্রধান শিক্ষকের স্বাক্ষর</div></div></div>';
-  return h;
+  const pages = Math.max(1, Math.ceil(list.length / REG_PER_PAGE));
+  let out = '';
+  for (let k = 0; k < pages; k++) {
+    const part = list.slice(k * REG_PER_PAGE, (k + 1) * REG_PER_PAGE);
+    let h = `<div class="reg-page"><div class="reg-head"><h2>${stuEsc(schoolInfo.name || '')}</h2><p>${stuEsc(schoolInfo.address || '')} · শিক্ষাবর্ষ ${stuEsc(schoolInfo.year || '')}</p></div>`;
+    h += `<div class="reg-title">শ্রেণিভিত্তিক শিক্ষার্থী রেজিস্টার — ${stuGroupLabel(String(cls))}${pages > 1 ? ` (পৃষ্ঠা ${bnDigits(k + 1)}/${bnDigits(pages)})` : ''}</div>`;
+    if (k === 0) h += '<div class="reg-sum">' + boxes.map(b => `<div><span>${b[0]}</span><b>${bnDigits(b[1])}</b></div>`).join('') + '</div>';
+    h += '<table><thead><tr><th class="w1">রোল</th><th class="w2">শিক্ষার্থীর নাম</th><th class="w3">লিঙ্গ</th><th class="w4">ধর্ম</th><th class="w5">পিতার নাম</th><th class="w5">মাতার নাম</th><th class="w6">জন্ম তারিখ</th><th class="w7">জন্ম নিবন্ধন নং</th><th class="w6">মোবাইল</th><th class="w8">ঠিকানা</th></tr></thead><tbody>';
+    part.forEach(s => {
+      const addr = [s.village, s.postOffice].filter(Boolean).join(', ');
+      h += `<tr><td>${stuEsc(bnDigits(s.roll))}</td><td class="l">${stuEsc(s.name)}</td><td>${stuEsc(genderLabel(s.gender))}</td><td>${stuEsc(s.religion || '')}</td><td class="l">${stuEsc(s.father || '')}</td><td class="l">${stuEsc(s.mother || '')}</td><td class="nw">${stuEsc(bnDigits(s.dob || ''))}</td><td class="nw sm">${stuEsc(bnDigits(s.birthReg || ''))}</td><td class="nw">${stuEsc(bnDigits(s.mobile || ''))}</td><td class="l sm">${stuEsc(addr)}</td></tr>`;
+    });
+    h += '</tbody></table><div class="reg-sign"><div>শ্রেণি শিক্ষকের স্বাক্ষর</div><div>প্রধান শিক্ষকের স্বাক্ষর</div></div></div>';
+    out += h;
+  }
+  return out;
 }
 async function printClassRegister() {
   const cls = document.getElementById('filterClass').value;
@@ -907,37 +914,40 @@ async function printClassRegister() {
     });
     html += `<tr class="tot"><td>সর্বমোট</td><td>${bnDigits(tot.total)}</td><td>${bnDigits(tot.boy)}</td><td>${bnDigits(tot.girl)}</td><td>${bnDigits(tot.rel['মুসলিম'])}</td><td>${bnDigits(tot.rel['হিন্দু'])}</td><td>${bnDigits(tot.rel['বৌদ্ধ'])}</td><td>${bnDigits(tot.rel['খ্রিস্টান'])}</td><td>${bnDigits(tot.rel['অন্যান্য'])}</td><td>${bnDigits(tot.special)}</td></tr></tbody></table><div class="reg-sign one"><div>প্রধান শিক্ষকের স্বাক্ষর</div></div></div>`;
   }
-  try { if (typeof whenAnnualFontReady === 'function') await whenAnnualFontReady(); } catch (e) { }
+  try { if (typeof whenAnnualFontReady === 'function') await whenAnnualFontReady(); if (document.fonts && document.fonts.ready) await document.fonts.ready; } catch (e) { }
   const area = document.getElementById('printArea'); area.innerHTML = html;
   let sty = document.getElementById('regPrintStyle'); if (sty) sty.remove();
   sty = document.createElement('style'); sty.id = 'regPrintStyle';
   sty.textContent = `
-    @page { size: A4 landscape; margin: 9mm; }
+    @page { size: A4 landscape; margin: 8mm; }
     @media print {
       html, body { height: auto !important; min-height: 0 !important; overflow: visible !important; margin: 0 !important; padding: 0 !important; background: #fff !important; }
       body > *:not(#printArea) { display: none !important; }
       #printArea { display: block !important; position: static !important; width: auto !important; margin: 0 !important; padding: 0 !important; }
-      #printArea .reg-page { font-family: 'AcKalpurush','Kalpurush','Noto Sans Bengali',sans-serif !important; color: #000 !important; background: #fff !important; page-break-after: always !important; break-after: page !important; }
+      #printArea .reg-page { font-family: 'AcKalpurush','Kalpurush',serif !important; color: #000 !important; background: #fff !important; page-break-after: always !important; break-after: page !important; }
       #printArea .reg-page:last-child { page-break-after: auto !important; break-after: auto !important; }
       #printArea .reg-page * { font-family: inherit !important; box-sizing: border-box !important; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
-      #printArea .reg-head { text-align: center !important; border-bottom: 0.6mm solid #000 !important; padding: 0 0 1.5mm !important; margin: 0 0 2mm !important; }
-      #printArea .reg-head h2 { font-size: 18pt !important; margin: 0 !important; font-weight: 700 !important; line-height: 1.3 !important; }
+      #printArea .reg-head { text-align: center !important; border-bottom: 0.6mm solid #000 !important; padding: 0 0 1mm !important; margin: 0 0 1.5mm !important; }
+      #printArea .reg-head h2 { font-size: 16pt !important; margin: 0 !important; font-weight: 700 !important; line-height: 1.3 !important; }
       #printArea .reg-head p { font-size: 11pt !important; margin: 0 !important; }
-      #printArea .reg-title { font-size: 13.5pt !important; font-weight: 700 !important; text-align: center !important; margin: 0 0 2.5mm !important; }
-      #printArea .reg-sum { display: flex !important; gap: 2mm !important; margin: 0 0 3mm !important; }
-      #printArea .reg-sum > div { flex: 1 1 0 !important; border: 0.35mm solid #000 !important; border-radius: 1.5mm !important; text-align: center !important; padding: 1mm 0.5mm !important; background: #eef2ff !important; }
-      #printArea .reg-sum span { display: block !important; font-size: 9.5pt !important; font-weight: 600 !important; }
-      #printArea .reg-sum b { display: block !important; font-size: 13pt !important; line-height: 1.2 !important; }
+      #printArea .reg-title { font-size: 13pt !important; font-weight: 700 !important; text-align: center !important; margin: 0 0 2mm !important; }
+      #printArea .reg-sum { display: flex !important; gap: 2mm !important; margin: 0 0 2.2mm !important; }
+      #printArea .reg-sum > div { flex: 1 1 0 !important; border: 0.35mm solid #000 !important; border-radius: 1.5mm !important; text-align: center !important; padding: 0.5mm 0.5mm !important; background: #eef2ff !important; }
+      #printArea .reg-sum span { display: block !important; font-size: 9pt !important; font-weight: 600 !important; }
+      #printArea .reg-sum b { display: block !important; font-size: 11.5pt !important; line-height: 1.1 !important; }
       #printArea .reg-page table { width: 100% !important; border-collapse: collapse !important; table-layout: fixed !important; margin: 0 !important; }
       #printArea .reg-page thead { display: table-header-group !important; }
       #printArea .reg-page tr { page-break-inside: avoid !important; break-inside: avoid !important; }
-      #printArea .reg-page th, #printArea .reg-page td { border: 0.3mm solid #000 !important; padding: 1.1mm 1mm !important; text-align: center !important; vertical-align: middle !important; font-size: 10pt !important; line-height: 1.25 !important; word-wrap: break-word !important; overflow-wrap: anywhere !important; }
+      #printArea .reg-page th, #printArea .reg-page td { border: 0.3mm solid #000 !important; padding: 0.5mm 0.8mm !important; text-align: center !important; vertical-align: middle !important; font-size: 9.5pt !important; line-height: 1.1 !important; word-wrap: break-word !important; overflow-wrap: anywhere !important; }
+      #printArea .reg-page td { height: 7.4mm !important; }
+      #printArea .reg-page td.nw { white-space: nowrap !important; font-size: 9.5pt !important; }
+      #printArea .reg-page td.sm { font-size: 9pt !important; }
       #printArea .reg-page td.l { text-align: left !important; padding-left: 1.5mm !important; }
-      #printArea .reg-page th { background: #e5e7eb !important; font-weight: 700 !important; font-size: 10pt !important; }
-      #printArea .reg-page th.w1 { width: 5% !important; } #printArea .reg-page th.w2 { width: 16% !important; } #printArea .reg-page th.w3 { width: 6% !important; } #printArea .reg-page th.w4 { width: 7% !important; } #printArea .reg-page th.w5 { width: 13% !important; } #printArea .reg-page th.w6 { width: 9% !important; } #printArea .reg-page th.w7 { width: 12% !important; } #printArea .reg-page th.w8 { width: 10% !important; }
+      #printArea .reg-page th { background: #e5e7eb !important; font-weight: 700 !important; font-size: 10pt !important; padding: 0.9mm 0.6mm !important; }
+      #printArea .reg-page th.w1 { width: 4.5% !important; } #printArea .reg-page th.w2 { width: 14% !important; } #printArea .reg-page th.w3 { width: 5.5% !important; } #printArea .reg-page th.w4 { width: 6.5% !important; } #printArea .reg-page th.w5 { width: 12% !important; } #printArea .reg-page th.w6 { width: 9% !important; } #printArea .reg-page th.w7 { width: 13% !important; } #printArea .reg-page th.w8 { width: 14.5% !important; }
       #printArea .reg-page table.sumtab th, #printArea .reg-page table.sumtab td { font-size: 12pt !important; padding: 2.2mm 1mm !important; }
       #printArea .reg-page table.sumtab tr.tot td { font-weight: 700 !important; background: #eef2ff !important; }
-      #printArea .reg-sign { display: flex !important; justify-content: space-between !important; gap: 40mm !important; margin: 0 !important; padding: 16mm 14mm 0 !important; page-break-inside: avoid !important; break-inside: avoid !important; }
+      #printArea .reg-sign { display: flex !important; justify-content: space-between !important; gap: 40mm !important; margin: 0 !important; padding: 8mm 14mm 0 !important; page-break-inside: avoid !important; break-inside: avoid !important; }
       #printArea .reg-sign.one { justify-content: flex-end !important; }
       #printArea .reg-sign > div { flex: 0 0 62mm !important; border-top: 0.35mm solid #000 !important; text-align: center !important; padding: 1.2mm 0 0 !important; font-size: 11.5pt !important; font-weight: 600 !important; }
     }`;
