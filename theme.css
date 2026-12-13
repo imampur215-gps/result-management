@@ -815,3 +815,13 @@
     font-family: 'AcKalpurush', 'Kalpurush', 'Noto Sans Bengali', sans-serif;
   }
 }
+
+/* Google Drive ব্যাকআপ লিংক */
+@media screen {
+  .drive-links { line-height: 1.7; }
+  .drive-links:empty { display: none; }
+  .drive-links a { color: #4338ca; font-weight: 700; text-decoration: none; }
+  .drive-links a:hover { text-decoration: underline; }
+  :root[data-theme="dark"] .drive-links a { color: #a5b4fc; }
+}
+@media screen { #driveBackupCard .form-row + .form-row { margin-top: 0.6rem; } }

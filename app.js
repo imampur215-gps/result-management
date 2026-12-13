@@ -3172,6 +3172,24 @@ function exportData() {
   showToast('ব্যাকআপ সফলভাবে ডাউনলোড হয়েছে', 'success');
 }
 
+// ব্যাকআপ বান্ডেল (ফাইল ইমপোর্ট বা Google Drive Restore) এই ডিভাইসের ডাটায় বসায়
+function applyBackupBundle(imported) {
+  if (!imported || !imported.data || !imported.data.students) throw new Error('invalid backup');
+  data = imported.data;
+  data.students.forEach(s => { if (s.status === undefined) s.status = 'active'; });
+  if (imported.school) {
+    schoolInfo = imported.school;
+    localStorage.setItem(SCHOOL_KEY, JSON.stringify(schoolInfo));
+    loadSchoolInfo();
+  }
+  saveData();
+  updateDashboard();
+  renderStudentsTable();
+  if (window.casRefresh) casRefresh();
+  if (window.samRefresh) samRefresh();
+}
+window.irmpsApplyBackupBundle = applyBackupBundle;
+
 function importData() {
   const fileInput = document.getElementById('importFile');
   const file = fileInput.files[0];
@@ -3185,18 +3203,7 @@ function importData() {
       const imported = JSON.parse(e.target.result);
       if (!imported.data || !imported.data.students) throw new Error('অবৈধ ব্যাকআপ ফাইল');
       if (!confirm('বর্তমান সব ডাটা মুছে নতুন ডাটা লোড করা হবে। নিশ্চিত?')) return;
-      data = imported.data;
-      data.students.forEach(s => { if (s.status === undefined) s.status = 'active'; });
-      if (imported.school) {
-        schoolInfo = imported.school;
-        localStorage.setItem(SCHOOL_KEY, JSON.stringify(schoolInfo));
-        loadSchoolInfo();
-      }
-      saveData();
-      updateDashboard();
-      renderStudentsTable();
-      if (window.casRefresh) casRefresh();
-      if (window.samRefresh) samRefresh();
+      applyBackupBundle(imported);
       showToast('ডাটা সফলভাবে ইমপোর্ট হয়েছে', 'success');
       fileInput.value = '';
     } catch (err) {
