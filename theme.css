@@ -806,3 +806,12 @@
   :root[data-theme="dark"] .stu-hint.warn { color: #fcd34d; background: #2a2210; border-color: #6b5314; }
   :root[data-theme="dark"] .stu-grid .form-select:disabled { background-color: #232850; color: #c7d2fe; }
 }
+
+/* শিক্ষার্থী ব্যবস্থাপনা পাতা ও ফর্ম — কালপুরুষ ফন্ট */
+@media screen {
+  #page-students, #page-students *,
+  #studentModal, #studentModal *,
+  body[data-page="students"] #pageTitle {
+    font-family: 'AcKalpurush', 'Kalpurush', 'Noto Sans Bengali', sans-serif;
+  }
+}

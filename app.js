@@ -256,6 +256,7 @@ function navigateTo(page, pushHistory = true) {
     settings: 'সেটিংস'
   };
   document.getElementById('pageTitle').textContent = titles[page] || page;
+  document.body.dataset.page = page;
   updateBackBtn();
   if (page === 'dashboard') updateDashboard();
   if (page === 'students') renderStudentsTable();
@@ -2380,7 +2381,7 @@ const CERT_CSS = `
 .ct-ttl { position: relative; display: flex; align-items: flex-end; justify-content: center; margin-top: 1mm; }
 .ct-banner { position: relative; width: 98mm; height: 14.5mm; display: flex; align-items: center; justify-content: center; }
 .ct-banner svg { position: absolute; left: 0; top: 0; width: 100%; height: 100%; display: block; }
-.ct-ttl h2 { position: relative; margin: 0; font-size: 27pt; font-weight: bold; color: #fff !important; line-height: 1.1; padding: 0; text-shadow: 0 0.3mm 0.7mm rgba(0, 0, 0, 0.35); }
+.ct-ttl h2 { position: relative; margin: 0; font-size: 27pt; font-weight: bold; color: #fff !important; -webkit-text-fill-color: #fff; line-height: 1.1; padding: 0; text-shadow: none; }
 .ct-ttl .dt { position: absolute; right: 0; bottom: 1mm; font-size: 12pt; font-weight: bold; }
 .ct-body { position: relative; font-size: 16.5pt; line-height: 2.0; text-align: justify; margin-top: 3mm; flex: 1; }
 .ct-body p { margin: 0 0 1.5mm; }
@@ -2585,6 +2586,7 @@ async function printCertCards(ids) {
     #printArea { display: block !important; width: 100% !important; margin: 0 !important; padding: 0 !important; }
     #printArea .ct-root { font-family: 'AcKalpurush','Kalpurush','Nikosh','Noto Sans Bengali',sans-serif !important; color: #000 !important; }
     #printArea .ct-root * { box-sizing: border-box !important; }
+    #printArea .ct-root .ct-banner h2 { color: #ffffff !important; -webkit-text-fill-color: #ffffff !important; text-shadow: none !important; }
     .ct-print .ct-sheet { page-break-after: always; break-after: page; }
     .ct-print .ct-sheet:last-child { page-break-after: auto; break-after: auto; }
     ${scopeCertCss('#printArea .ct-root', true)}
