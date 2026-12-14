@@ -146,6 +146,7 @@ function loadData() {
       if (!data.termWorkingDays) data.termWorkingDays = {};
       data.students.forEach(s => {
         if (s.status === undefined) s.status = 'active';
+        if (s.religion === 'মুসলিম') s.religion = 'ইসলাম';   // আগের ডেটা: মুসলিম → ইসলাম
       });
     }
   } catch (e) {
@@ -744,7 +745,7 @@ function deleteStudent(id) {
 }
 
 // ========== শিক্ষার্থী পাতা: সারসংক্ষেপ, তালিকা ও শ্রেণি রেজিস্টার ==========
-const STU_RELIGIONS = ['মুসলিম', 'হিন্দু', 'বৌদ্ধ', 'খ্রিস্টান', 'অন্যান্য'];
+const STU_RELIGIONS = ['ইসলাম', 'হিন্দু', 'বৌদ্ধ', 'খ্রিস্টান', 'অন্যান্য'];
 function stuGroupLabel(k) {
   if (k === '' || k == null) return 'সব শ্রেণি';
   if (k === '0') return 'প্রাক-প্রাথমিক (সব)';
@@ -769,7 +770,8 @@ function stuSummarize(list) {
     const g = genderLabel(s.gender);
     if (g === 'বালক') r.boy++; else if (g === 'বালিকা') r.girl++;
     if (s.special === 'হ্যাঁ') r.special++;
-    if (s.religion && r.rel[s.religion] !== undefined) r.rel[s.religion]++; else r.none++;
+    const rl = s.religion === 'মুসলিম' ? 'ইসলাম' : s.religion;
+    if (rl && r.rel[rl] !== undefined) r.rel[rl]++; else r.none++;
   });
   return r;
 }
@@ -786,7 +788,7 @@ function renderStudentsSummary() {
     ['👥', 'মোট শিক্ষার্থী', sm.total, 'c-total'],
     ['👦', 'বালক', sm.boy, 'c-boy'],
     ['👧', 'বালিকা', sm.girl, 'c-girl'],
-    ['🕌', 'মুসলিম', sm.rel['মুসলিম'], 'c-mus'],
+    ['🕌', 'ইসলাম', sm.rel['ইসলাম'], 'c-mus'],
     ['🛕', 'হিন্দু', sm.rel['হিন্দু'], 'c-hin'],
     ['☸️', 'বৌদ্ধ', sm.rel['বৌদ্ধ'], 'c-bud'],
     ['✝️', 'খ্রিস্টান', sm.rel['খ্রিস্টান'], 'c-chr'],
@@ -874,7 +876,7 @@ function renderStudentsTable() {
 const REG_PER_PAGE = 16;   // প্রতি পাতায় ১৬ জন
 function regPageHtml(cls, list, first) {
   const sm = stuSummarize(list);
-  const boxes = [['মোট', sm.total], ['বালক', sm.boy], ['বালিকা', sm.girl], ['মুসলিম', sm.rel['মুসলিম']], ['হিন্দু', sm.rel['হিন্দু']], ['বৌদ্ধ', sm.rel['বৌদ্ধ']], ['খ্রিস্টান', sm.rel['খ্রিস্টান']], ['অন্যান্য', sm.rel['অন্যান্য']], ['বিশেষ চাহিদা', sm.special]];
+  const boxes = [['মোট', sm.total], ['বালক', sm.boy], ['বালিকা', sm.girl], ['ইসলাম', sm.rel['ইসলাম']], ['হিন্দু', sm.rel['হিন্দু']], ['বৌদ্ধ', sm.rel['বৌদ্ধ']], ['খ্রিস্টান', sm.rel['খ্রিস্টান']], ['অন্যান্য', sm.rel['অন্যান্য']], ['বিশেষ চাহিদা', sm.special]];
   const pages = Math.max(1, Math.ceil(list.length / REG_PER_PAGE));
   let out = '';
   for (let k = 0; k < pages; k++) {
@@ -908,12 +910,12 @@ async function printClassRegister() {
   if (shown > 1) {
     const tot = { total: 0, boy: 0, girl: 0, special: 0, rel: {} };
     STU_RELIGIONS.forEach(x => tot.rel[x] = 0);
-    html += `<div class="reg-page"><div class="reg-head"><h2>${stuEsc(schoolInfo.name || '')}</h2><p>${stuEsc(schoolInfo.address || '')} · শিক্ষাবর্ষ ${stuEsc(schoolInfo.year || '')}</p></div><div class="reg-title">সকল শ্রেণির শিক্ষার্থী সারসংক্ষেপ</div><table class="sumtab"><thead><tr><th>শ্রেণি</th><th>মোট</th><th>বালক</th><th>বালিকা</th><th>মুসলিম</th><th>হিন্দু</th><th>বৌদ্ধ</th><th>খ্রিস্টান</th><th>অন্যান্য</th><th>বিশেষ চাহিদা</th></tr></thead><tbody>`;
+    html += `<div class="reg-page"><div class="reg-head"><h2>${stuEsc(schoolInfo.name || '')}</h2><p>${stuEsc(schoolInfo.address || '')} · শিক্ষাবর্ষ ${stuEsc(schoolInfo.year || '')}</p></div><div class="reg-title">সকল শ্রেণির শিক্ষার্থী সারসংক্ষেপ</div><table class="sumtab"><thead><tr><th>শ্রেণি</th><th>মোট</th><th>বালক</th><th>বালিকা</th><th>ইসলাম</th><th>হিন্দু</th><th>বৌদ্ধ</th><th>খ্রিস্টান</th><th>অন্যান্য</th><th>বিশেষ চাহিদা</th></tr></thead><tbody>`;
     rows.forEach(([c, m]) => {
       tot.total += m.total; tot.boy += m.boy; tot.girl += m.girl; tot.special += m.special; STU_RELIGIONS.forEach(x => tot.rel[x] += m.rel[x]);
-      html += `<tr><td>${stuGroupLabel(String(c))}</td><td>${bnDigits(m.total)}</td><td>${bnDigits(m.boy)}</td><td>${bnDigits(m.girl)}</td><td>${bnDigits(m.rel['মুসলিম'])}</td><td>${bnDigits(m.rel['হিন্দু'])}</td><td>${bnDigits(m.rel['বৌদ্ধ'])}</td><td>${bnDigits(m.rel['খ্রিস্টান'])}</td><td>${bnDigits(m.rel['অন্যান্য'])}</td><td>${bnDigits(m.special)}</td></tr>`;
+      html += `<tr><td>${stuGroupLabel(String(c))}</td><td>${bnDigits(m.total)}</td><td>${bnDigits(m.boy)}</td><td>${bnDigits(m.girl)}</td><td>${bnDigits(m.rel['ইসলাম'])}</td><td>${bnDigits(m.rel['হিন্দু'])}</td><td>${bnDigits(m.rel['বৌদ্ধ'])}</td><td>${bnDigits(m.rel['খ্রিস্টান'])}</td><td>${bnDigits(m.rel['অন্যান্য'])}</td><td>${bnDigits(m.special)}</td></tr>`;
     });
-    html += `<tr class="tot"><td>সর্বমোট</td><td>${bnDigits(tot.total)}</td><td>${bnDigits(tot.boy)}</td><td>${bnDigits(tot.girl)}</td><td>${bnDigits(tot.rel['মুসলিম'])}</td><td>${bnDigits(tot.rel['হিন্দু'])}</td><td>${bnDigits(tot.rel['বৌদ্ধ'])}</td><td>${bnDigits(tot.rel['খ্রিস্টান'])}</td><td>${bnDigits(tot.rel['অন্যান্য'])}</td><td>${bnDigits(tot.special)}</td></tr></tbody></table><div class="reg-sign one"><div>প্রধান শিক্ষকের স্বাক্ষর</div></div></div>`;
+    html += `<tr class="tot"><td>সর্বমোট</td><td>${bnDigits(tot.total)}</td><td>${bnDigits(tot.boy)}</td><td>${bnDigits(tot.girl)}</td><td>${bnDigits(tot.rel['ইসলাম'])}</td><td>${bnDigits(tot.rel['হিন্দু'])}</td><td>${bnDigits(tot.rel['বৌদ্ধ'])}</td><td>${bnDigits(tot.rel['খ্রিস্টান'])}</td><td>${bnDigits(tot.rel['অন্যান্য'])}</td><td>${bnDigits(tot.special)}</td></tr></tbody></table><div class="reg-sign one"><div>প্রধান শিক্ষকের স্বাক্ষর</div></div></div>`;
   }
   try { if (typeof whenAnnualFontReady === 'function') await whenAnnualFontReady(); if (document.fonts && document.fonts.ready) await document.fonts.ready; } catch (e) { }
   const area = document.getElementById('printArea'); area.innerHTML = html;
@@ -3176,7 +3178,7 @@ function exportData() {
 function applyBackupBundle(imported) {
   if (!imported || !imported.data || !imported.data.students) throw new Error('invalid backup');
   data = imported.data;
-  data.students.forEach(s => { if (s.status === undefined) s.status = 'active'; });
+  data.students.forEach(s => { if (s.status === undefined) s.status = 'active'; if (s.religion === 'মুসলিম') s.religion = 'ইসলাম'; });
   if (imported.school) {
     schoolInfo = imported.school;
     localStorage.setItem(SCHOOL_KEY, JSON.stringify(schoolInfo));
