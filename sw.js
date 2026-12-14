@@ -1,4 +1,4 @@
-const CACHE_NAME = 'irmps-result-v58';
+const CACHE_NAME = 'irmps-result-v60';
 const ASSETS = [
   './index.html',
   './style.css',
@@ -83,19 +83,19 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Other assets: cache-first, network fallback, then whatever's cached (or nothing)
+  // Other assets: network-first (always the newest files after a deploy),
+  // cache fallback when offline. Never cache an HTML fallback page in place of CSS/JS/images.
   event.respondWith(
-    caches.match(req).then((cached) => {
-      if (cached) return cached;
-      return fetch(req)
-        .then((res) => {
-          if (res && res.ok) {
-            const copy = res.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put(req, copy));
-          }
-          return res;
-        })
-        .catch(() => cached);
-    })
+    fetch(req)
+      .then((res) => {
+        const type = (res && res.headers.get('content-type')) || '';
+        const bad = req.destination && req.destination !== 'document' && /text\/html/i.test(type);
+        if (res && res.ok && !bad) {
+          const copy = res.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(req, copy));
+        }
+        return res;
+      })
+      .catch(() => caches.match(req, { ignoreSearch: true }))
   );
 });
